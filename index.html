@@ -96,23 +96,93 @@
             from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Custom scrollbar suave */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+
+        /* ========================================================= */
+        /* ESTILOS EXCLUSIVOS PARA IMPRESSÃO / QUADRO A4 (PDF)       */
+        /* ========================================================= */
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print,
+            #guardian-banner,
+            header,
+            #screen-welcome,
+            #screen-quiz,
+            #screen-vote,
+            #clue-trap-card,
+            #prank-result-card,
+            #suspense-modal,
+            #config-modal,
+            #toast-container {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #screen-scoreboard {
+                display: block !important;
+                margin: 0 !important;
+            }
+            #scoreboard-card {
+                box-shadow: none !important;
+                background: #ffffff !important;
+                border: 2px solid #e2e8f0 !important;
+                border-radius: 24px !important;
+                padding: 24px !important;
+            }
+            #print-a4-header {
+                display: block !important;
+            }
+            #print-a4-footer {
+                display: block !important;
+            }
+            /* Expande as listas para caberem todos os convidados no A4 sem rolagem */
+            #list-boy-voters,
+            #list-girl-voters {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            #scoreboard-columns {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 16px !important;
+            }
+            .voter-row-item {
+                break-inside: avoid;
+                border: 1px solid #e2e8f0 !important;
+                padding: 6px 10px !important;
+            }
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-pink-200 selection:text-slate-900 pb-16">
 
     <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+    <div id="toast-container" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <!-- Banner Discreto para Configurar (caso esteja com valores padrão) -->
-    <div id="guardian-banner" class="hidden bg-slate-900/95 backdrop-blur-md text-white text-xs py-2.5 px-4 border-b border-white/10">
+    <!-- Banner Discreto para Configurar -->
+    <div id="guardian-banner" class="no-print hidden bg-slate-900/95 backdrop-blur-md text-white text-xs py-2.5 px-4 border-b border-white/10">
         <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
                 <span class="text-sm">🤫</span>
-                <span class="leading-tight"><strong>Modo Guardião:</strong> Personalize os nomes e configure seu Firebase antes de publicar.</span>
+                <span class="leading-tight"><strong>Modo Guardião:</strong> Adicione a foto do casal e os nomes antes de compartilhar.</span>
             </div>
             <button onclick="openConfigModal()" class="shrink-0 bg-white text-slate-900 hover:bg-purple-50 font-bold px-3 py-1.5 rounded-full transition text-xs cursor-pointer">
                 Configurar
@@ -121,7 +191,7 @@
     </div>
 
     <!-- Cabeçalho Editorial -->
-    <header class="max-w-xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
+    <header class="no-print max-w-xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
         <button onclick="goHome()" class="flex items-center gap-3 text-left cursor-pointer group touch-target">
             <div class="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-200/70 flex items-center justify-center text-lg group-hover:scale-105 transition">
                 ✨
@@ -146,16 +216,19 @@
         <!-- TELA 1: BOAS-VINDAS & SELEÇÃO DE PERFIL                   -->
         <!-- ========================================================= -->
         <section id="screen-welcome" class="glass-luxury rounded-[2rem] p-6 sm:p-9 text-center fade-slide-up">
-            <!-- Ornamento Superior -->
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-purple-100 shadow-2xs text-[11px] font-bold uppercase tracking-widest text-purple-700 mb-5">
                 <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                 <span>Oráculo Preditivo</span>
                 <span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
             </div>
 
-            <!-- Emblema Central -->
-            <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-tr from-sky-100 via-white to-pink-100 flex items-center justify-center shadow-md border border-white animate-float-slow">
+            <!-- Emblema Central OU Foto do Casal -->
+            <div id="couple-emblem-default" class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-tr from-sky-100 via-white to-pink-100 flex items-center justify-center shadow-md border border-white animate-float-slow">
                 <span class="text-4xl">🕊️</span>
+            </div>
+
+            <div id="couple-photo-wrapper" class="hidden w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 p-1 rounded-full bg-gradient-to-tr from-sky-400 via-purple-400 to-pink-400 shadow-lg animate-float-slow">
+                <img id="couple-photo-img" src="" alt="Foto do Casal" class="w-full h-full object-cover rounded-full border-2 border-white">
             </div>
 
             <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 leading-[1.15] mb-3">
@@ -245,7 +318,6 @@
         <!-- TELA 2: QUIZ INTERATIVO (8 PERGUNTAS PAIS / 6 CONVIDADOS) -->
         <!-- ========================================================= -->
         <section id="screen-quiz" class="hidden glass-luxury rounded-[2rem] p-6 sm:p-8 fade-slide-up">
-            <!-- Topo do Quiz -->
             <div class="flex items-center justify-between gap-2 mb-3">
                 <span id="quiz-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100/80 text-purple-800 text-[11px] font-bold tracking-wide">
                     Quiz dos Pais
@@ -253,7 +325,6 @@
                 <span id="quiz-percent-label" class="text-xs font-extrabold text-slate-500">12%</span>
             </div>
 
-            <!-- Barra de Progresso -->
             <div class="mb-6">
                 <div class="flex justify-between items-center text-xs font-semibold text-slate-400 mb-1.5">
                     <span id="quiz-step-label">Pergunta 1 de 8</span>
@@ -264,7 +335,6 @@
                 </div>
             </div>
 
-            <!-- Corpo da Pergunta -->
             <div>
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-50 to-pink-50 border border-white shadow-xs flex items-center justify-center text-2xl mb-3">
                     <span id="quiz-emoji">🤰</span>
@@ -273,12 +343,9 @@
                     Carregando pergunta...
                 </h2>
 
-                <div id="quiz-options" class="space-y-3">
-                    <!-- Botões gerados via JS -->
-                </div>
+                <div id="quiz-options" class="space-y-3"></div>
             </div>
 
-            <!-- Parecer Ambíguo do Oráculo -->
             <div id="quiz-feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-sky-50/90 via-white to-pink-50/90 border border-purple-200/80 shadow-xs fade-slide-up">
                 <div class="flex items-start gap-3">
                     <span class="text-2xl shrink-0 mt-0.5">🔮</span>
@@ -314,7 +381,6 @@
             </div>
 
             <div class="space-y-5">
-                <!-- 1. Nome -->
                 <div>
                     <label for="voter-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
                         1. Seu Nome ou Apelido
@@ -323,7 +389,6 @@
                         class="w-full touch-target px-4 py-3.5 rounded-2xl border-2 border-slate-200/90 focus:border-purple-500 focus:outline-none text-base font-semibold text-slate-900 bg-white/95 transition">
                 </div>
 
-                <!-- 2. Lado da Mãe ou Lado do Pai -->
                 <div>
                     <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
                         2. De qual lado você veio?
@@ -345,7 +410,6 @@
                     </div>
                 </div>
 
-                <!-- 3. Palpite Menino ou Menina -->
                 <div>
                     <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
                         3. Qual é o seu palpite final?
@@ -375,12 +439,12 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- TELA 4: TROLLAGEM + PLACAR AO VIVO DOS CONVIDADOS         -->
+        <!-- TELA 4: TROLLAGEM + PLACAR AO VIVO + QUADRO A4            -->
         <!-- ========================================================= -->
         <section id="screen-scoreboard" class="hidden space-y-5 fade-slide-up">
 
             <!-- CARD A: ARMADILHA / SCANNER DE REVELAÇÃO -->
-            <div id="clue-trap-card" class="glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-purple-200/90 relative overflow-hidden">
+            <div id="clue-trap-card" class="no-print glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-purple-200/90 relative overflow-hidden">
                 <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100/90 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider mb-3">
                     <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                     <span id="trap-badge-text">Dossiê Confidencial Pronto</span>
@@ -393,7 +457,7 @@
                     Cruzamos todos os dados com o arquivo criptografado guardado por <strong id="trap-guardian-name" class="text-slate-900">JP</strong>.
                 </p>
 
-                <!-- Scanner Interativo para Pais (Toque e segure ou clique) -->
+                <!-- Scanner Interativo para Pais -->
                 <div id="parents-scanner-box" class="hidden mb-5">
                     <button type="button" id="btn-biometric-scan"
                         onmousedown="startHoldScan()" onmouseup="cancelHoldScan()" onmouseleave="cancelHoldScan()"
@@ -418,7 +482,7 @@
             </div>
 
             <!-- CARD B: A REVELAÇÃO DA TROLLAGEM -->
-            <div id="prank-result-card" class="hidden glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-pink-300 bg-white/95 fade-slide-up">
+            <div id="prank-result-card" class="no-print hidden glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-pink-300 bg-white/95 fade-slide-up">
                 <div class="text-5xl mb-3 animate-bounce">😂🤫🎉</div>
                 <span class="inline-block px-3.5 py-1 rounded-full bg-pink-100 text-pink-700 text-[11px] font-extrabold uppercase tracking-widest mb-2">
                     Pegadinha do Oráculo
@@ -428,33 +492,64 @@
                 </h2>
 
                 <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 via-purple-50/70 to-pink-50 border border-purple-200/80 text-slate-800 text-sm sm:text-base leading-relaxed mb-5">
-                    A única pista oficial é: o <strong id="prank-guardian" class="text-purple-700">JP</strong> já sabe se vem aí <strong id="prank-boy" class="text-sky-700">o Benjamim</strong> ou <strong id="prank-girl" class="text-pink-700">a Helena</strong>, está rindo da ansiedade de vocês e <strong>só vai revelar no <span id="prank-day" class="underline decoration-purple-500 decoration-2">Domingo</span></strong>!
+                    A única pista oficial é: <strong id="prank-guardian" class="text-purple-700">JP</strong> já sabe se vem aí <strong id="prank-boy" class="text-sky-700">o Benjamim</strong> ou <strong id="prank-girl" class="text-pink-700">a Helena</strong>, está rindo da ansiedade de vocês e <strong>só vai revelar no <span id="prank-day" class="underline decoration-purple-500 decoration-2">Domingo</span></strong>!
                     <br><br>
                     <span class="font-bold text-slate-900">Continuem curiosos até a hora da revelação! 😎</span>
                 </div>
 
-                <button onclick="shareOnWhatsApp()" class="w-full touch-target bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-                    <i data-lucide="share-2" class="w-5 h-5"></i>
-                    <span>Compartilhar Link no WhatsApp</span>
-                </button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="shareOnWhatsApp()" class="w-full touch-target bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Enviar no WhatsApp</span>
+                    </button>
+                    <button onclick="printA4Board()" class="w-full touch-target bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Quadro A4 / Salvar PDF</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- CARD C: PLACAR AO VIVO & LISTA DE CONVIDADOS -->
-            <div class="glass-luxury rounded-[2rem] p-5 sm:p-7">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <!-- CARD C: PLACAR AO VIVO & QUADRO A4 DE RECORDAÇÃO -->
+            <div id="scoreboard-card" class="glass-luxury rounded-[2rem] p-5 sm:p-7">
+
+                <!-- CABEÇALHO EXCLUSIVO DO QUADRO A4 (Aparece apenas na impressão/PDF) -->
+                <div id="print-a4-header" class="hidden text-center border-b-2 border-slate-100 pb-5 mb-5">
+                    <span class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-[0.22em] mb-3">
+                        Recordação Oficial · Chá Revelação
+                    </span>
+                    <div id="print-photo-wrapper" class="hidden w-24 h-24 mx-auto mb-3 p-1 rounded-full bg-gradient-to-tr from-sky-400 via-purple-400 to-pink-400">
+                        <img id="print-photo-img" src="" alt="Casal" class="w-full h-full object-cover rounded-full border-2 border-white">
+                    </div>
+                    <h1 id="print-couple-title" class="font-editorial text-3xl font-bold text-slate-900">
+                        Mamãe & Papai
+                    </h1>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Quem será o grande amor das nossas vidas: <strong id="print-boy-name" class="text-sky-700">Benjamim</strong> ou <strong id="print-girl-name" class="text-pink-700">Helena</strong>?
+                    </p>
+                </div>
+
+                <!-- Cabeçalho Interativo na Tela -->
+                <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
                         <h3 class="font-editorial text-xl font-bold text-slate-900 flex items-center gap-2">
                             <span>📊</span> Placar dos Convidados
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5" id="total-votes-label">Carregando palpites...</p>
                     </div>
-                    <button onclick="goToVoteFromScoreboard()" class="touch-target text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-100/80 hover:bg-purple-200/80 px-3.5 py-2 rounded-xl transition cursor-pointer">
-                        + Deixar meu palpite
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="printA4Board()" title="Imprimir ou Salvar Quadro A4 em PDF"
+                            class="touch-target text-xs font-bold text-slate-700 hover:text-slate-950 bg-white hover:bg-slate-100 border border-slate-200 px-3 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="printer" class="w-3.5 h-3.5 text-purple-600"></i>
+                            <span>Quadro A4</span>
+                        </button>
+                        <button onclick="goToVoteFromScoreboard()" class="touch-target text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-100/80 hover:bg-purple-200/80 px-3.5 py-2 rounded-xl transition cursor-pointer">
+                            + Palpitar
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Barra Comparativa Azul vs Rosa -->
-                <div class="mb-4">
+                <div class="mb-5">
                     <div class="flex justify-between text-xs sm:text-sm font-extrabold mb-1.5">
                         <span class="text-sky-700"><span id="score-boy-name">Menino</span> · <span id="score-boy-pct">50%</span></span>
                         <span class="text-pink-700"><span id="score-girl-pct">50%</span> · <span id="score-girl-name">Menina</span></span>
@@ -465,8 +560,8 @@
                     </div>
                 </div>
 
-                <!-- Filtros por Família (Todos / Lado da Mãe / Lado do Pai) -->
-                <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl mb-5">
+                <!-- Filtros por Família (Oculto na impressão para sempre imprimir TODOS no Quadro A4) -->
+                <div class="no-print flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl mb-5">
                     <button type="button" onclick="setListFilter('all')" id="filter-all"
                         class="filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
                         Todos (<span id="count-filter-all">0</span>)
@@ -482,11 +577,10 @@
                 </div>
 
                 <!-- Colunas Time Menino vs Time Menina -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <!-- Coluna Menino -->
+                <div id="scoreboard-columns" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="rounded-2xl bg-sky-50/75 border border-sky-200/80 p-3.5">
                         <div class="flex items-center justify-between border-b border-sky-200/70 pb-2 mb-2.5">
-                            <span class="text-xs font-extrabold text-sky-900 uppercase tracking-wide">💙 <span id="list-boy-title">Menino</span></span>
+                            <span class="text-xs font-extrabold text-sky-900 uppercase tracking-wide">💙 Time <span id="list-boy-title">Menino</span></span>
                             <span id="count-boy" class="text-xs font-extrabold bg-sky-200/90 text-sky-950 px-2.5 py-0.5 rounded-full">0</span>
                         </div>
                         <ul id="list-boy-voters" class="space-y-2 text-xs sm:text-sm max-h-64 overflow-y-auto pr-0.5">
@@ -494,16 +588,25 @@
                         </ul>
                     </div>
 
-                    <!-- Coluna Menina -->
                     <div class="rounded-2xl bg-pink-50/75 border border-pink-200/80 p-3.5">
                         <div class="flex items-center justify-between border-b border-pink-200/70 pb-2 mb-2.5">
-                            <span class="text-xs font-extrabold text-pink-900 uppercase tracking-wide">💖 <span id="list-girl-title">Menina</span></span>
+                            <span class="text-xs font-extrabold text-pink-900 uppercase tracking-wide">💖 Time <span id="list-girl-title">Menina</span></span>
                             <span id="count-girl" class="text-xs font-extrabold bg-pink-200/90 text-pink-950 px-2.5 py-0.5 rounded-full">0</span>
                         </div>
                         <ul id="list-girl-voters" class="space-y-2 text-xs sm:text-sm max-h-64 overflow-y-auto pr-0.5">
                             <li class="text-slate-400 italic text-xs py-2 text-center">Nenhum palpite ainda...</li>
                         </ul>
                     </div>
+                </div>
+
+                <!-- RODAPÉ EXCLUSIVO DO QUADRO A4 -->
+                <div id="print-a4-footer" class="hidden text-center border-t border-slate-200 pt-4 mt-6">
+                    <p class="font-editorial italic text-sm text-slate-600">
+                        "Antes mesmo de conhecermos o seu rostinho, você já era cercado(a) de muito amor e palpites!"
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Oráculo do Chá Revelação · Guardiões do Segredo: <strong id="print-guardian-name" class="text-slate-600">JP</strong> · <span id="print-date-label"></span>
+                    </p>
                 </div>
             </div>
         </section>
@@ -513,7 +616,7 @@
     <!-- ========================================================= -->
     <!-- MODAL DE SUSPENSE (3 SEGUNDOS ANTES DA TROLLAGEM)         -->
     <!-- ========================================================= -->
-    <div id="suspense-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="suspense-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
         <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl fade-slide-up">
             <div class="w-20 h-20 mx-auto mb-5 rounded-full border-4 border-purple-100 border-t-purple-600 animate-spin flex items-center justify-center">
                 <span class="text-2xl">🔮</span>
@@ -528,16 +631,16 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: PAINEL DO GUARDIÃO (CONFIGURAÇÃO + GITHUB PAGES)   -->
+    <!-- MODAL: PAINEL DO GUARDIÃO (FOTO + NOMES + BANCO)          -->
     <!-- ========================================================= -->
-    <div id="config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="config-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-[2rem] p-5 sm:p-7 max-w-lg w-full shadow-2xl my-6 fade-slide-up">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🤫</span>
                     <div>
                         <h3 class="font-editorial text-xl font-bold text-slate-900">Painel do Guardião</h3>
-                        <p class="text-xs text-slate-500">Configure os dados do evento e o banco em nuvem</p>
+                        <p class="text-xs text-slate-500">Personalize a foto do casal e os nomes do evento</p>
                     </div>
                 </div>
                 <button onclick="closeConfigModal()" class="touch-target p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
@@ -546,15 +649,36 @@
             </div>
 
             <div class="space-y-4">
+                <!-- Upload da Foto do Casal -->
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-50/70 via-purple-50/50 to-pink-50/70 border border-purple-200/70">
+                    <label class="block text-[11px] font-extrabold uppercase text-purple-800 mb-2">📸 Foto do Casal (Opcional)</label>
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-16 h-16 rounded-full bg-white border-2 border-purple-200 overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+                            <img id="cfg-photo-preview" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                            <span id="cfg-photo-placeholder" class="text-2xl">💑</span>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label for="cfg-photo-input" class="touch-target inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-purple-700 font-bold text-xs border border-purple-200 shadow-2xs cursor-pointer transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Escolher Foto da Galeria</span>
+                            </label>
+                            <input type="file" id="cfg-photo-input" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                            <button type="button" id="btn-remove-photo" onclick="removeCouplePhoto()" class="hidden block text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+                                Remover foto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Nomes dos Pais -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase text-purple-700 mb-1">Nome da Mãe</label>
-                        <input type="text" id="cfg-mom" placeholder="Ex: Mariana" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
+                        <input type="text" id="cfg-mom" placeholder="Ex: Thamires" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase text-indigo-700 mb-1">Nome do Pai</label>
-                        <input type="text" id="cfg-dad" placeholder="Ex: Lucas" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-indigo-500 focus:outline-none">
+                        <input type="text" id="cfg-dad" placeholder="Ex: Felipe" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-indigo-500 focus:outline-none">
                     </div>
                 </div>
 
@@ -574,7 +698,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Guardião do Segredo</label>
-                        <input type="text" id="cfg-guardian" placeholder="Seu nome" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
+                        <input type="text" id="cfg-guardian" placeholder="Ex: Michelly e Caetano" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Dia do Evento</label>
@@ -585,17 +709,14 @@
                     </div>
                 </div>
 
-                <!-- Firebase Config Opcional para GitHub Pages -->
+                <!-- Firebase Config -->
                 <div class="pt-1">
                     <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
                         <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
-                            <span>🔥 Firebase Próprio (Opcional para GitHub Pages)</span>
+                            <span>🔥 Firebase Conectado (cha-revelacao-ee108)</span>
                             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
                         </summary>
                         <div class="mt-2.5 space-y-2">
-                            <p class="text-[11px] text-slate-500 leading-relaxed">
-                                Cole abaixo o objeto JSON do seu projeto Firebase (Firestore) para sincronizar os votos entre todos os celulares no GitHub Pages:
-                            </p>
                             <textarea id="cfg-firebase-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
                                 class="w-full p-2.5 rounded-xl border border-slate-300 text-[11px] font-mono bg-white focus:border-purple-500 focus:outline-none"></textarea>
                         </div>
@@ -604,14 +725,9 @@
 
                 <!-- Botões de Ação -->
                 <div class="pt-2 space-y-2.5">
-                    <button onclick="saveAndCopyLink()" class="w-full btn-revelacao text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="link" class="w-4 h-4"></i>
-                        <span>Salvar e Copiar Link Pronto</span>
-                    </button>
-
-                    <button onclick="downloadConfiguredHtml()" class="w-full touch-target bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Baixar index.html Pronto pro GitHub</span>
+                    <button onclick="saveAndCopyLink()" id="btn-save-config" class="w-full btn-revelacao text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Salvar na Nuvem e Copiar Link</span>
                     </button>
 
                     <button onclick="clearTestVotes()" id="btn-clear-votes" class="w-full touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
@@ -624,28 +740,28 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- SCRIPT PRINCIPAL (FIREBASE + FALLBACK + QUIZ + BOLÃO)     -->
+    <!-- SCRIPT PRINCIPAL (FIREBASE + FOTO + QUADRO A4 + QUIZ)     -->
     <!-- ========================================================= -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuração embutida (atualizada automaticamente ao baixar o index.html pelo Painel do Guardião)
+        // Configuração embutida com seu Firebase (cha-revelacao-ee108)
         const EMBEDDED_CONFIG = {
-    mom: "Mamãe",
-    dad: "Papai",
-    boy: "Benjamim",
-    girl: "Helena",
-    guardian: "JP",
-    day: "Domingo",
-    firebaseJson: '{"apiKey":"AIzaSyCTxpxhvVqrCrbRSlR3n1lWtraM2IsCXSM","authDomain":"cha-revelacao-ee108.firebaseapp.com","projectId":"cha-revelacao-ee108","storageBucket":"cha-revelacao-ee108.firebasestorage.app","messagingSenderId":"362974784817","appId":"1:362974784817:web:a32773eb114ce695459410"}'
-};
+            mom: "Mamãe",
+            dad: "Papai",
+            boy: "Benjamim",
+            girl: "Helena",
+            guardian: "JP",
+            day: "Domingo",
+            couplePhoto: "",
+            firebaseJson: '{"apiKey":"AIzaSyCTxpxhvVqrCrbRSlR3n1lWtraM2IsCXSM","authDomain":"cha-revelacao-ee108.firebaseapp.com","projectId":"cha-revelacao-ee108","storageBucket":"cha-revelacao-ee108.firebasestorage.app","messagingSenderId":"362974784817","appId":"1:362974784817:web:a32773eb114ce695459410"}'
+        };
 
         const urlParams = new URLSearchParams(window.location.search);
         const hasUrlParams = urlParams.has('menino') || urlParams.has('menina') || urlParams.has('mae') || urlParams.has('pai');
 
-        // Carrega dados salvos localmente se existirem
         let storedLocalConfig = {};
         try {
             storedLocalConfig = JSON.parse(localStorage.getItem('oraculo_cha_config') || '{}');
@@ -658,6 +774,7 @@
             girl: urlParams.get('menina') || storedLocalConfig.girl || EMBEDDED_CONFIG.girl,
             guardian: urlParams.get('guardiao') || storedLocalConfig.guardian || EMBEDDED_CONFIG.guardian,
             day: urlParams.get('dia') || storedLocalConfig.day || EMBEDDED_CONFIG.day,
+            couplePhoto: storedLocalConfig.couplePhoto || EMBEDDED_CONFIG.couplePhoto,
             firebaseJson: storedLocalConfig.firebaseJson || EMBEDDED_CONFIG.firebaseJson
         };
 
@@ -672,7 +789,6 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'oraculo-cha-revelacao-v2';
 
-        // Carrega palpites locais como fallback inicial
         function loadLocalVotes() {
             try {
                 const saved = JSON.parse(localStorage.getItem('oraculo_cha_votes') || '[]');
@@ -686,7 +802,6 @@
             } catch (e) {}
         }
 
-        // Inicializa Firebase (usa __firebase_config do ambiente ou o JSON colado pelo Guardião)
         async function initFirebase() {
             loadLocalVotes();
             renderScoreboard();
@@ -726,18 +841,21 @@
 
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
             unsubscribeConfig = onSnapshot(configDocRef, (snap) => {
-                if (snap.exists() && !hasUrlParams) {
+                if (snap.exists()) {
                     const data = snap.data();
                     window.appConfig = {
                         ...window.appConfig,
-                        mom: data.mom || window.appConfig.mom,
-                        dad: data.dad || window.appConfig.dad,
-                        boy: data.boy || window.appConfig.boy,
-                        girl: data.girl || window.appConfig.girl,
-                        guardian: data.guardian || window.appConfig.guardian,
-                        day: data.day || window.appConfig.day
+                        mom: (!hasUrlParams && data.mom) ? data.mom : window.appConfig.mom,
+                        dad: (!hasUrlParams && data.dad) ? data.dad : window.appConfig.dad,
+                        boy: (!hasUrlParams && data.boy) ? data.boy : window.appConfig.boy,
+                        girl: (!hasUrlParams && data.girl) ? data.girl : window.appConfig.girl,
+                        guardian: (!hasUrlParams && data.guardian) ? data.guardian : window.appConfig.guardian,
+                        day: (!hasUrlParams && data.day) ? data.day : window.appConfig.day,
+                        couplePhoto: data.couplePhoto !== undefined ? data.couplePhoto : window.appConfig.couplePhoto
                     };
-                    document.getElementById('guardian-banner').classList.add('hidden');
+                    if (data.mom && data.mom !== 'Mamãe') {
+                        document.getElementById('guardian-banner').classList.add('hidden');
+                    }
                     window.updateUIWithConfig();
                 }
             }, (err) => console.error("Erro config snapshot:", err));
@@ -784,20 +902,17 @@
             } catch (e) {}
 
             if (!db || !currentUser) return;
-            try {
-                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
-                await setDoc(configDocRef, {
-                    mom: cfg.mom,
-                    dad: cfg.dad,
-                    boy: cfg.boy,
-                    girl: cfg.girl,
-                    guardian: cfg.guardian,
-                    day: cfg.day,
-                    updatedAt: Date.now()
-                });
-            } catch (e) {
-                console.error("Erro ao salvar config no Firestore:", e);
-            }
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
+            await setDoc(configDocRef, {
+                mom: cfg.mom,
+                dad: cfg.dad,
+                boy: cfg.boy,
+                girl: cfg.girl,
+                guardian: cfg.guardian,
+                day: cfg.day,
+                couplePhoto: cfg.couplePhoto || "",
+                updatedAt: Date.now()
+            });
         };
 
         window.clearTestVotes = async function() {
@@ -845,11 +960,96 @@
         };
 
         // ==========================================
-        // ATUALIZAÇÃO DA INTERFACE COM OS NOMES
+        // UPLOAD E COMPRESSÃO DA FOTO DO CASAL
+        // ==========================================
+        window.handlePhotoUpload = function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 420;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                    } else {
+                        if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    window.appConfig.couplePhoto = compressedBase64;
+                    updatePhotoPreviewInModal(compressedBase64);
+                    showToast("Foto ajustada! Clique em 'Salvar na Nuvem' para publicar 📸", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeCouplePhoto = function() {
+            window.appConfig.couplePhoto = "";
+            document.getElementById('cfg-photo-input').value = "";
+            updatePhotoPreviewInModal("");
+            showToast("Foto removida. Clique em Salvar para confirmar.", "info");
+        };
+
+        function updatePhotoPreviewInModal(photoData) {
+            const prevImg = document.getElementById('cfg-photo-preview');
+            const placeholder = document.getElementById('cfg-photo-placeholder');
+            const removeBtn = document.getElementById('btn-remove-photo');
+
+            if (photoData) {
+                prevImg.src = photoData;
+                prevImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                prevImg.src = "";
+                prevImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // ATUALIZAÇÃO DA INTERFACE COM OS NOMES E FOTO
         // ==========================================
         window.updateUIWithConfig = function() {
-            const { mom, dad, boy, girl, guardian, day, firebaseJson } = window.appConfig;
+            const { mom, dad, boy, girl, guardian, day, couplePhoto, firebaseJson } = window.appConfig;
             const coupleText = `${mom} & ${dad}`;
+
+            // Foto do casal na Tela Inicial e no Quadro A4
+            const defaultEmblem = document.getElementById('couple-emblem-default');
+            const photoWrapper = document.getElementById('couple-photo-wrapper');
+            const photoImg = document.getElementById('couple-photo-img');
+            const printPhotoWrapper = document.getElementById('print-photo-wrapper');
+            const printPhotoImg = document.getElementById('print-photo-img');
+
+            if (couplePhoto) {
+                photoImg.src = couplePhoto;
+                photoWrapper.classList.remove('hidden');
+                defaultEmblem.classList.add('hidden');
+
+                printPhotoImg.src = couplePhoto;
+                printPhotoWrapper.classList.remove('hidden');
+            } else {
+                photoImg.src = "";
+                photoWrapper.classList.add('hidden');
+                defaultEmblem.classList.remove('hidden');
+
+                printPhotoImg.src = "";
+                printPhotoWrapper.classList.add('hidden');
+            }
+            updatePhotoPreviewInModal(couplePhoto);
 
             document.getElementById('header-couple').textContent = coupleText;
             document.getElementById('welcome-couple').textContent = coupleText;
@@ -875,6 +1075,13 @@
             document.getElementById('filter-mom-label').textContent = mom;
             document.getElementById('filter-dad-label').textContent = dad;
 
+            // Dados do Quadro A4
+            document.getElementById('print-couple-title').textContent = coupleText;
+            document.getElementById('print-boy-name').textContent = boy;
+            document.getElementById('print-girl-name').textContent = girl;
+            document.getElementById('print-guardian-name').textContent = guardian;
+            document.getElementById('print-date-label').textContent = `${day} · ${new Date().toLocaleDateString('pt-BR')}`;
+
             // Modal
             document.getElementById('cfg-mom').value = mom;
             document.getElementById('cfg-dad').value = dad;
@@ -885,6 +1092,22 @@
             document.getElementById('cfg-firebase-json').value = firebaseJson || '';
 
             renderScoreboard();
+        };
+
+        // ==========================================
+        // IMPRESSÃO / QUADRO A4 DE RECORDAÇÃO
+        // ==========================================
+        window.printA4Board = function() {
+            const previousFilter = currentListFilter;
+            if (currentListFilter !== 'all') {
+                setListFilter('all');
+            }
+            setTimeout(() => {
+                window.print();
+                if (previousFilter !== 'all') {
+                    setListFilter(previousFilter);
+                }
+            }, 150);
         };
 
         // ==========================================
@@ -1135,7 +1358,6 @@
             lucide.createIcons();
         }
 
-        // Scanner de toque de 2 segundos para os pais
         let scanInterval = null;
         let scanProgress = 0;
 
@@ -1273,12 +1495,10 @@
             const dadSide = votesList.filter(v => v.side === 'dad');
             const totalAll = allBoy.length + allGirl.length;
 
-            // Contadores das abas de filtro
             document.getElementById('count-filter-all').textContent = totalAll;
             document.getElementById('count-filter-mom').textContent = momSide.length;
             document.getElementById('count-filter-dad').textContent = dadSide.length;
 
-            // Barra geral (sempre mostra a proporção total dos palpites)
             const boyPct = totalAll === 0 ? 50 : Math.round((allBoy.length / totalAll) * 100);
             const girlPct = totalAll === 0 ? 50 : 100 - boyPct;
 
@@ -1290,7 +1510,6 @@
             document.getElementById('score-bar-boy').style.width = `${boyPct}%`;
             document.getElementById('score-bar-girl').style.width = `${girlPct}%`;
 
-            // Aplica filtro nas listas
             const filteredList = currentListFilter === 'all'
                 ? votesList
                 : votesList.filter(v => v.side === currentListFilter);
@@ -1308,7 +1527,7 @@
                     ? 'bg-purple-100/90 text-purple-800 border-purple-200/80'
                     : 'bg-indigo-100/90 text-indigo-800 border-indigo-200/80';
                 return `
-                    <li class="flex items-center justify-between gap-2 bg-white/95 px-3 py-2.5 rounded-xl shadow-2xs border border-white">
+                    <li class="voter-row-item flex items-center justify-between gap-2 bg-white/95 px-3 py-2.5 rounded-xl shadow-2xs border border-white">
                         <span class="font-bold text-slate-800 truncate">${escapeHtml(v.name)}</span>
                         <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">
                             ${escapeHtml(badgeText)}
@@ -1379,7 +1598,7 @@
         };
 
         // ==========================================
-        // PAINEL DO GUARDIÃO + EXPORTAÇÃO GITHUB PAGES
+        // PAINEL DO GUARDIÃO
         // ==========================================
         window.openConfigModal = function() {
             document.getElementById('config-modal').classList.remove('hidden');
@@ -1391,6 +1610,7 @@
 
         function readConfigInputs() {
             window.appConfig = {
+                ...window.appConfig,
                 mom: document.getElementById('cfg-mom').value.trim() || 'Mamãe',
                 dad: document.getElementById('cfg-dad').value.trim() || 'Papai',
                 boy: document.getElementById('cfg-boy').value.trim() || 'Benjamim',
@@ -1402,74 +1622,48 @@
         }
 
         window.saveAndCopyLink = async function() {
-            readConfigInputs();
-            window.updateUIWithConfig();
-            await window.saveConfigToCloud(window.appConfig);
+            const btn = document.getElementById('btn-save-config');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Salvando na nuvem...</span>`;
 
-            if (window.appConfig.firebaseJson) {
-                initFirebase();
-            }
-
-            const params = new URLSearchParams({
-                mae: window.appConfig.mom,
-                pai: window.appConfig.dad,
-                menino: window.appConfig.boy,
-                menina: window.appConfig.girl,
-                guardiao: window.appConfig.guardian,
-                dia: window.appConfig.day
-            });
-
-            const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-            window.history.replaceState({}, '', shareUrl);
-
-            const tempInput = document.createElement('input');
-            tempInput.value = shareUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
             try {
-                document.execCommand('copy');
-                showToast("Salvo e link copiado! Pronto para mandar no WhatsApp! 📋✨", "success");
-            } catch (err) {
-                showToast("Configuração salva! Copie o link da barra do navegador.", "success");
+                readConfigInputs();
+                window.updateUIWithConfig();
+                await window.saveConfigToCloud(window.appConfig);
+
+                const params = new URLSearchParams({
+                    mae: window.appConfig.mom,
+                    pai: window.appConfig.dad,
+                    menino: window.appConfig.boy,
+                    menina: window.appConfig.girl,
+                    guardiao: window.appConfig.guardian,
+                    dia: window.appConfig.day
+                });
+
+                const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+                window.history.replaceState({}, '', shareUrl);
+
+                const tempInput = document.createElement('input');
+                tempInput.value = shareUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Foto e nomes salvos na nuvem! Link copiado 📋✨", "success");
+                } catch (err) {
+                    showToast("Foto e nomes salvos na nuvem! ✨", "success");
+                }
+                document.body.removeChild(tempInput);
+
+                document.getElementById('guardian-banner').classList.add('hidden');
+                closeConfigModal();
+            } catch (e) {
+                showToast("Erro ao salvar na nuvem. Verifique sua conexão.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> <span>Salvar na Nuvem e Copiar Link</span>`;
+                lucide.createIcons();
             }
-            document.body.removeChild(tempInput);
-
-            document.getElementById('guardian-banner').classList.add('hidden');
-            closeConfigModal();
-        };
-
-        // Gera o arquivo index.html pronto com os nomes e Firebase já embutidos para subir direto no GitHub Pages
-        window.downloadConfiguredHtml = function() {
-            readConfigInputs();
-            window.updateUIWithConfig();
-
-            let htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-            const replacementObj = JSON.stringify({
-                mom: window.appConfig.mom,
-                dad: window.appConfig.dad,
-                boy: window.appConfig.boy,
-                girl: window.appConfig.girl,
-                guardian: window.appConfig.guardian,
-                day: window.appConfig.day,
-                firebaseJson: window.appConfig.firebaseJson
-            }, null, 12);
-
-            htmlSource = htmlSource.replace(
-                /const EMBEDDED_CONFIG = \{[\s\S]*?\};/,
-                `const EMBEDDED_CONFIG = ${replacementObj};`
-            );
-
-            const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'index.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast("Arquivo index.html baixado! Suba ele no seu GitHub Pages 🚀", "success");
         };
 
         // ==========================================
