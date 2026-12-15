@@ -147,13 +147,10 @@
                 border-radius: 24px !important;
                 padding: 24px !important;
             }
-            #print-a4-header {
-                display: block !important;
-            }
+            #print-a4-header,
             #print-a4-footer {
                 display: block !important;
             }
-            /* Expande as listas para caberem todos os convidados no A4 sem rolagem */
             #list-boy-voters,
             #list-girl-voters {
                 max-height: none !important;
@@ -177,15 +174,15 @@
     <!-- Toast Container -->
     <div id="toast-container" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <!-- Banner Discreto para Configurar -->
+    <!-- Banner Discreto para Criar Novo Evento (Aparece no link limpo/genérico) -->
     <div id="guardian-banner" class="no-print hidden bg-slate-900/95 backdrop-blur-md text-white text-xs py-2.5 px-4 border-b border-white/10">
         <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-                <span class="text-sm">🤫</span>
-                <span class="leading-tight"><strong>Modo Guardião:</strong> Adicione a foto do casal e os nomes antes de compartilhar.</span>
+                <span class="text-sm">✨</span>
+                <span class="leading-tight"><strong>Modo Gerador:</strong> Personalize os nomes e a foto para criar o link exclusivo do seu evento.</span>
             </div>
             <button onclick="openConfigModal()" class="shrink-0 bg-white text-slate-900 hover:bg-purple-50 font-bold px-3 py-1.5 rounded-full transition text-xs cursor-pointer">
-                Configurar
+                Criar Link
             </button>
         </div>
     </div>
@@ -512,7 +509,7 @@
             <!-- CARD C: PLACAR AO VIVO & QUADRO A4 DE RECORDAÇÃO -->
             <div id="scoreboard-card" class="glass-luxury rounded-[2rem] p-5 sm:p-7">
 
-                <!-- CABEÇALHO EXCLUSIVO DO QUADRO A4 (Aparece apenas na impressão/PDF) -->
+                <!-- CABEÇALHO EXCLUSIVO DO QUADRO A4 -->
                 <div id="print-a4-header" class="hidden text-center border-b-2 border-slate-100 pb-5 mb-5">
                     <span class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase tracking-[0.22em] mb-3">
                         Recordação Oficial · Chá Revelação
@@ -560,7 +557,7 @@
                     </div>
                 </div>
 
-                <!-- Filtros por Família (Oculto na impressão para sempre imprimir TODOS no Quadro A4) -->
+                <!-- Filtros por Família -->
                 <div class="no-print flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl mb-5">
                     <button type="button" onclick="setListFilter('all')" id="filter-all"
                         class="filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
@@ -631,16 +628,16 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: PAINEL DO GUARDIÃO (FOTO + NOMES + BANCO)          -->
+    <!-- MODAL: PAINEL DO GUARDIÃO (MULTI-EVENTO ISOLADO)          -->
     <!-- ========================================================= -->
     <div id="config-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-[2rem] p-5 sm:p-7 max-w-lg w-full shadow-2xl my-6 fade-slide-up">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🤫</span>
                     <div>
                         <h3 class="font-editorial text-xl font-bold text-slate-900">Painel do Guardião</h3>
-                        <p class="text-xs text-slate-500">Personalize a foto do casal e os nomes do evento</p>
+                        <p id="cfg-room-badge" class="text-[11px] font-semibold text-purple-600">Criando um novo evento exclusivo</p>
                     </div>
                 </div>
                 <button onclick="closeConfigModal()" class="touch-target p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
@@ -726,29 +723,36 @@
                 <!-- Botões de Ação -->
                 <div class="pt-2 space-y-2.5">
                     <button onclick="saveAndCopyLink()" id="btn-save-config" class="w-full btn-revelacao text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
-                        <i data-lucide="check" class="w-4 h-4"></i>
-                        <span>Salvar na Nuvem e Copiar Link</span>
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Salvar e Copiar Link do Evento</span>
                     </button>
 
-                    <button onclick="clearTestVotes()" id="btn-clear-votes" class="w-full touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        <span>Limpar palpites de teste</span>
-                    </button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" id="btn-new-event" onclick="startFreshGenericEvent()" class="hidden w-full touch-target bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-purple-600"></i>
+                            <span>Criar Outro Evento</span>
+                        </button>
+
+                        <button onclick="clearTestVotes()" id="btn-clear-votes" class="w-full sm:col-span-2 touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Limpar palpites deste evento</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- SCRIPT PRINCIPAL (FIREBASE + FOTO + QUADRO A4 + QUIZ)     -->
+    <!-- SCRIPT PRINCIPAL (MULTI-EVENTO ISOLADO + FOTO + A4)       -->
     <!-- ========================================================= -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuração embutida com seu Firebase (cha-revelacao-ee108)
-        const EMBEDDED_CONFIG = {
+        // Configuração genérica padrão (exibida quando a URL não tem ?evento=...)
+        const GENERIC_DEFAULTS = {
             mom: "Mamãe",
             dad: "Papai",
             boy: "Benjamim",
@@ -760,22 +764,27 @@
         };
 
         const urlParams = new URLSearchParams(window.location.search);
-        const hasUrlParams = urlParams.has('menino') || urlParams.has('menina') || urlParams.has('mae') || urlParams.has('pai');
+        // Cada link gerado ganha seu próprio ID de sala (?evento=slug-aleatorio)
+        let currentEventId = (urlParams.get('evento') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        const hasLegacyUrlParams = urlParams.has('menino') || urlParams.has('menina') || urlParams.has('mae') || urlParams.has('pai');
 
-        let storedLocalConfig = {};
-        try {
-            storedLocalConfig = JSON.parse(localStorage.getItem('oraculo_cha_config') || '{}');
-        } catch (e) { storedLocalConfig = {}; }
+        // Só carrega cache local se estivermos dentro de uma sala específica
+        let storedRoomConfig = {};
+        if (currentEventId) {
+            try {
+                storedRoomConfig = JSON.parse(localStorage.getItem(`oraculo_cfg_${currentEventId}`) || '{}');
+            } catch (e) { storedRoomConfig = {}; }
+        }
 
         window.appConfig = {
-            mom: urlParams.get('mae') || storedLocalConfig.mom || EMBEDDED_CONFIG.mom,
-            dad: urlParams.get('pai') || storedLocalConfig.dad || EMBEDDED_CONFIG.dad,
-            boy: urlParams.get('menino') || storedLocalConfig.boy || EMBEDDED_CONFIG.boy,
-            girl: urlParams.get('menina') || storedLocalConfig.girl || EMBEDDED_CONFIG.girl,
-            guardian: urlParams.get('guardiao') || storedLocalConfig.guardian || EMBEDDED_CONFIG.guardian,
-            day: urlParams.get('dia') || storedLocalConfig.day || EMBEDDED_CONFIG.day,
-            couplePhoto: storedLocalConfig.couplePhoto || EMBEDDED_CONFIG.couplePhoto,
-            firebaseJson: storedLocalConfig.firebaseJson || EMBEDDED_CONFIG.firebaseJson
+            mom: urlParams.get('mae') || storedRoomConfig.mom || GENERIC_DEFAULTS.mom,
+            dad: urlParams.get('pai') || storedRoomConfig.dad || GENERIC_DEFAULTS.dad,
+            boy: urlParams.get('menino') || storedRoomConfig.boy || GENERIC_DEFAULTS.boy,
+            girl: urlParams.get('menina') || storedRoomConfig.girl || GENERIC_DEFAULTS.girl,
+            guardian: urlParams.get('guardiao') || storedRoomConfig.guardian || GENERIC_DEFAULTS.guardian,
+            day: urlParams.get('dia') || storedRoomConfig.day || GENERIC_DEFAULTS.day,
+            couplePhoto: storedRoomConfig.couplePhoto || GENERIC_DEFAULTS.couplePhoto,
+            firebaseJson: storedRoomConfig.firebaseJson || GENERIC_DEFAULTS.firebaseJson
         };
 
         let db = null;
@@ -787,18 +796,38 @@
         let confirmClearPending = false;
         let currentListFilter = 'all';
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'oraculo-cha-revelacao-v2';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'oraculo-cha-revelacao-v3';
+
+        function slugify(str) {
+            return (str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 18);
+        }
+
+        function generateEventId(mom, dad) {
+            const base = [slugify(mom), slugify(dad)].filter(Boolean).join('-') || 'cha';
+            const rand = Math.random().toString(36).substring(2, 6);
+            return `${base}-${rand}`;
+        }
+
+        function getVotesStorageKey() {
+            return currentEventId ? `oraculo_votes_${currentEventId}` : 'oraculo_votes_preview_local';
+        }
 
         function loadLocalVotes() {
             try {
-                const saved = JSON.parse(localStorage.getItem('oraculo_cha_votes') || '[]');
-                if (Array.isArray(saved)) votesList = saved;
+                const saved = JSON.parse(localStorage.getItem(getVotesStorageKey()) || '[]');
+                votesList = Array.isArray(saved) ? saved : [];
             } catch (e) { votesList = []; }
         }
 
         function saveLocalVotes() {
             try {
-                localStorage.setItem('oraculo_cha_votes', JSON.stringify(votesList));
+                localStorage.setItem(getVotesStorageKey(), JSON.stringify(votesList));
             } catch (e) {}
         }
 
@@ -828,44 +857,44 @@
                     currentUser = cred.user;
                 }
 
-                subscribeToConfig();
-                subscribeToVotes();
+                if (currentEventId) {
+                    subscribeToEventRoom(currentEventId);
+                }
             } catch (err) {
                 console.warn("Usando armazenamento local como fallback:", err);
             }
         }
 
-        function subscribeToConfig() {
-            if (!db || !currentUser) return;
-            if (unsubscribeConfig) unsubscribeConfig();
+        // Conecta exclusivamente aos documentos daquela sala (?evento=ID)
+        function subscribeToEventRoom(eventId) {
+            if (!db || !currentUser || !eventId) return;
 
-            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
+            if (unsubscribeConfig) unsubscribeConfig();
+            if (unsubscribeVotes) unsubscribeVotes();
+
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `evento_cfg_${eventId}`, 'principal');
             unsubscribeConfig = onSnapshot(configDocRef, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
                     window.appConfig = {
                         ...window.appConfig,
-                        mom: (!hasUrlParams && data.mom) ? data.mom : window.appConfig.mom,
-                        dad: (!hasUrlParams && data.dad) ? data.dad : window.appConfig.dad,
-                        boy: (!hasUrlParams && data.boy) ? data.boy : window.appConfig.boy,
-                        girl: (!hasUrlParams && data.girl) ? data.girl : window.appConfig.girl,
-                        guardian: (!hasUrlParams && data.guardian) ? data.guardian : window.appConfig.guardian,
-                        day: (!hasUrlParams && data.day) ? data.day : window.appConfig.day,
+                        mom: data.mom || window.appConfig.mom,
+                        dad: data.dad || window.appConfig.dad,
+                        boy: data.boy || window.appConfig.boy,
+                        girl: data.girl || window.appConfig.girl,
+                        guardian: data.guardian || window.appConfig.guardian,
+                        day: data.day || window.appConfig.day,
                         couplePhoto: data.couplePhoto !== undefined ? data.couplePhoto : window.appConfig.couplePhoto
                     };
-                    if (data.mom && data.mom !== 'Mamãe') {
-                        document.getElementById('guardian-banner').classList.add('hidden');
-                    }
+                    try {
+                        localStorage.setItem(`oraculo_cfg_${eventId}`, JSON.stringify(window.appConfig));
+                    } catch (e) {}
+                    document.getElementById('guardian-banner').classList.add('hidden');
                     window.updateUIWithConfig();
                 }
             }, (err) => console.error("Erro config snapshot:", err));
-        }
 
-        function subscribeToVotes() {
-            if (!db || !currentUser) return;
-            if (unsubscribeVotes) unsubscribeVotes();
-
-            const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+            const votesRef = collection(db, 'artifacts', appId, 'public', 'data', `evento_votos_${eventId}`);
             unsubscribeVotes = onSnapshot(votesRef, (snapshot) => {
                 const fetched = [];
                 snapshot.forEach((docSnap) => {
@@ -886,8 +915,8 @@
                 createdAt: Date.now()
             };
 
-            if (db && currentUser) {
-                const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+            if (db && currentUser && currentEventId) {
+                const votesRef = collection(db, 'artifacts', appId, 'public', 'data', `evento_votos_${currentEventId}`);
                 await addDoc(votesRef, newVote);
             } else {
                 votesList.unshift({ id: 'local_' + Date.now(), ...newVote });
@@ -896,13 +925,13 @@
             }
         };
 
-        window.saveConfigToCloud = async function(cfg) {
+        window.saveConfigToCloud = async function(eventId, cfg) {
             try {
-                localStorage.setItem('oraculo_cha_config', JSON.stringify(cfg));
+                localStorage.setItem(`oraculo_cfg_${eventId}`, JSON.stringify(cfg));
             } catch (e) {}
 
             if (!db || !currentUser) return;
-            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', `evento_cfg_${eventId}`, 'principal');
             await setDoc(configDocRef, {
                 mom: cfg.mom,
                 dad: cfg.dad,
@@ -924,7 +953,7 @@
                 lucide.createIcons();
                 setTimeout(() => {
                     confirmClearPending = false;
-                    btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites de teste</span>`;
+                    btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites deste evento</span>`;
                     btn.classList.remove('bg-rose-600', 'text-white');
                     lucide.createIcons();
                 }, 4000);
@@ -936,24 +965,24 @@
             btn.textContent = "Limpando...";
 
             try {
-                if (db && currentUser) {
-                    const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+                if (db && currentUser && currentEventId) {
+                    const votesRef = collection(db, 'artifacts', appId, 'public', 'data', `evento_votos_${currentEventId}`);
                     const snap = await getDocs(votesRef);
                     const deletions = [];
                     snap.forEach((docSnap) => {
-                        deletions.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'palpites_cha', docSnap.id)));
+                        deletions.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `evento_votos_${currentEventId}`, docSnap.id)));
                     });
                     await Promise.all(deletions);
                 }
                 votesList = [];
                 saveLocalVotes();
                 renderScoreboard();
-                showToast("Palpites limpos com sucesso! 🧹", "success");
+                showToast("Palpites deste evento limpos! 🧹", "success");
             } catch (e) {
                 showToast("Não foi possível limpar os palpites.", "error");
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites de teste</span>`;
+                btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites deste evento</span>`;
                 btn.classList.remove('bg-rose-600', 'text-white');
                 lucide.createIcons();
             }
@@ -988,7 +1017,7 @@
                     const compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
                     window.appConfig.couplePhoto = compressedBase64;
                     updatePhotoPreviewInModal(compressedBase64);
-                    showToast("Foto ajustada! Clique em 'Salvar na Nuvem' para publicar 📸", "success");
+                    showToast("Foto ajustada! Clique em 'Salvar e Copiar Link' 📸", "success");
                 };
                 img.src = e.target.result;
             };
@@ -1027,7 +1056,6 @@
             const { mom, dad, boy, girl, guardian, day, couplePhoto, firebaseJson } = window.appConfig;
             const coupleText = `${mom} & ${dad}`;
 
-            // Foto do casal na Tela Inicial e no Quadro A4
             const defaultEmblem = document.getElementById('couple-emblem-default');
             const photoWrapper = document.getElementById('couple-photo-wrapper');
             const photoImg = document.getElementById('couple-photo-img');
@@ -1082,7 +1110,21 @@
             document.getElementById('print-guardian-name').textContent = guardian;
             document.getElementById('print-date-label').textContent = `${day} · ${new Date().toLocaleDateString('pt-BR')}`;
 
-            // Modal
+            // Indicador de Sala no Modal
+            const roomBadge = document.getElementById('cfg-room-badge');
+            const newEventBtn = document.getElementById('btn-new-event');
+            const clearBtn = document.getElementById('btn-clear-votes');
+            if (currentEventId) {
+                roomBadge.textContent = `Sala ativa: #${currentEventId}`;
+                newEventBtn.classList.remove('hidden');
+                clearBtn.classList.remove('sm:col-span-2');
+            } else {
+                roomBadge.textContent = "Modelo genérico · Salve para gerar seu link exclusivo";
+                newEventBtn.classList.add('hidden');
+                clearBtn.classList.add('sm:col-span-2');
+            }
+
+            // Modal Inputs
             document.getElementById('cfg-mom').value = mom;
             document.getElementById('cfg-dad').value = dad;
             document.getElementById('cfg-boy').value = boy;
@@ -1598,7 +1640,7 @@
         };
 
         // ==========================================
-        // PAINEL DO GUARDIÃO
+        // PAINEL DO GUARDIÃO (MULTI-EVENTO)
         // ==========================================
         window.openConfigModal = function() {
             document.getElementById('config-modal').classList.remove('hidden');
@@ -1621,26 +1663,45 @@
             };
         }
 
+        window.startFreshGenericEvent = function() {
+            if (unsubscribeConfig) unsubscribeConfig();
+            if (unsubscribeVotes) unsubscribeVotes();
+
+            currentEventId = '';
+            votesList = [];
+            window.appConfig = { ...GENERIC_DEFAULTS };
+
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            window.history.replaceState({}, '', cleanUrl);
+
+            window.updateUIWithConfig();
+            document.getElementById('guardian-banner').classList.remove('hidden');
+            showToast("Pronto! Preencha os dados do novo casal ✨", "info");
+        };
+
         window.saveAndCopyLink = async function() {
             const btn = document.getElementById('btn-save-config');
             btn.disabled = true;
-            btn.innerHTML = `<span>Salvando na nuvem...</span>`;
+            btn.innerHTML = `<span>Gerando sala exclusiva...</span>`;
 
             try {
                 readConfigInputs();
+
+                // Se ainda não tem ID de sala exclusivo, cria um agora (ex: thamires-felipe-a8k2)
+                const isNewRoom = !currentEventId;
+                if (isNewRoom) {
+                    currentEventId = generateEventId(window.appConfig.mom, window.appConfig.dad);
+                }
+
                 window.updateUIWithConfig();
-                await window.saveConfigToCloud(window.appConfig);
+                await window.saveConfigToCloud(currentEventId, window.appConfig);
 
-                const params = new URLSearchParams({
-                    mae: window.appConfig.mom,
-                    pai: window.appConfig.dad,
-                    menino: window.appConfig.boy,
-                    menina: window.appConfig.girl,
-                    guardiao: window.appConfig.guardian,
-                    dia: window.appConfig.day
-                });
+                if (isNewRoom) {
+                    subscribeToEventRoom(currentEventId);
+                }
 
-                const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+                // URL limpa e curta apenas com o ID exclusivo da sala (?evento=...)
+                const shareUrl = `${window.location.origin}${window.location.pathname}?evento=${encodeURIComponent(currentEventId)}`;
                 window.history.replaceState({}, '', shareUrl);
 
                 const tempInput = document.createElement('input');
@@ -1649,9 +1710,9 @@
                 tempInput.select();
                 try {
                     document.execCommand('copy');
-                    showToast("Foto e nomes salvos na nuvem! Link copiado 📋✨", "success");
+                    showToast("Sala criada e link exclusivo copiado! 📋✨", "success");
                 } catch (err) {
-                    showToast("Foto e nomes salvos na nuvem! ✨", "success");
+                    showToast("Sala criada! Copie o link da barra do navegador ✨", "success");
                 }
                 document.body.removeChild(tempInput);
 
@@ -1661,7 +1722,7 @@
                 showToast("Erro ao salvar na nuvem. Verifique sua conexão.", "error");
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i> <span>Salvar na Nuvem e Copiar Link</span>`;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> <span>Salvar e Copiar Link do Evento</span>`;
                 lucide.createIcons();
             }
         };
@@ -1713,8 +1774,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            const isDefaultNames = window.appConfig.mom === 'Mamãe' && window.appConfig.dad === 'Papai';
-            if (!hasUrlParams && isDefaultNames) {
+            if (!currentEventId && !hasLegacyUrlParams) {
                 document.getElementById('guardian-banner').classList.remove('hidden');
             }
             window.updateUIWithConfig();
