@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Oráculo do Chá Revelação ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (Editorial) & Plus Jakarta Sans (UI/Corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-cream: #FAFAFA;
+            --pastel-blue: #E0F2FE;
+            --pastel-pink: #FCE7F3;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-cream);
+            background-image:
+                radial-gradient(at 0% 0%, #E0F2FE 0px, transparent 55%),
+                radial-gradient(at 100% 0%, #FCE7F3 0px, transparent 55%),
+                radial-gradient(at 50% 100%, #F3E8FF 0px, transparent 60%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-luxury {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow:
+                0 20px 50px -15px rgba(15, 23, 42, 0.08),
+                0 4px 16px -4px rgba(147, 51, 234, 0.06);
+        }
+        .btn-luxury {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 52px;
+        }
+        .btn-luxury:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.3);
+        }
+        .btn-luxury:active {
+            transform: scale(0.98);
+        }
+        .btn-revelacao {
+            background: linear-gradient(110deg, #3b82f6 0%, #9333ea 50%, #ec4899 100%);
+            background-size: 200% auto;
+            transition: all 0.4s ease;
+            min-height: 56px;
+        }
+        .btn-revelacao:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -8px rgba(219, 39, 119, 0.42);
+        }
+        .btn-revelacao:active {
+            transform: scale(0.98);
+        }
+        .touch-target {
+            min-height: 48px;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+        @keyframes scannerRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.55); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(168, 85, 247, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+        }
+        .scanner-pulse {
+            animation: scannerRing 2.2s infinite;
+        }
+        .fade-slide-up {
+            animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar suave */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-pink-200 selection:text-slate-900 pb-16">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <!-- Banner Discreto para Configurar (caso esteja com valores padrão) -->
+    <div id="guardian-banner" class="hidden bg-slate-900/95 backdrop-blur-md text-white text-xs py-2.5 px-4 border-b border-white/10">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-sm">🤫</span>
+                <span class="leading-tight"><strong>Modo Guardião:</strong> Personalize os nomes e configure seu Firebase antes de publicar.</span>
+            </div>
+            <button onclick="openConfigModal()" class="shrink-0 bg-white text-slate-900 hover:bg-purple-50 font-bold px-3 py-1.5 rounded-full transition text-xs cursor-pointer">
+                Configurar
+            </button>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Editorial -->
+    <header class="max-w-xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between">
+        <button onclick="goHome()" class="flex items-center gap-3 text-left cursor-pointer group touch-target">
+            <div class="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-200/70 flex items-center justify-center text-lg group-hover:scale-105 transition">
+                ✨
+            </div>
+            <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-purple-600 block">Chá Revelação</span>
+                <span id="header-couple" class="font-editorial text-base font-bold text-slate-900">Mamãe & Papai</span>
+            </div>
+        </button>
+
+        <button onclick="openConfigModal()" title="Configurar Evento / Painel do Guardião"
+            class="touch-target px-3.5 py-2 rounded-2xl bg-white/80 hover:bg-white text-slate-600 hover:text-slate-900 shadow-xs border border-slate-200/80 transition flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+            <i data-lucide="settings" class="w-4 h-4 text-purple-600"></i>
+            <span class="hidden sm:inline">Configurar</span>
+        </button>
+    </header>
+
+    <!-- Container Principal -->
+    <main class="max-w-xl mx-auto px-4 mt-2">
+
+        <!-- ========================================================= -->
+        <!-- TELA 1: BOAS-VINDAS & SELEÇÃO DE PERFIL                   -->
+        <!-- ========================================================= -->
+        <section id="screen-welcome" class="glass-luxury rounded-[2rem] p-6 sm:p-9 text-center fade-slide-up">
+            <!-- Ornamento Superior -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-purple-100 shadow-2xs text-[11px] font-bold uppercase tracking-widest text-purple-700 mb-5">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                <span>Oráculo Preditivo</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
+            </div>
+
+            <!-- Emblema Central -->
+            <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-tr from-sky-100 via-white to-pink-100 flex items-center justify-center shadow-md border border-white animate-float-slow">
+                <span class="text-4xl">🕊️</span>
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-slate-900 leading-[1.15] mb-3">
+                Menino ou Menina?
+            </h1>
+
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-md mx-auto mb-6">
+                Nosso algoritmo analisou os sinais da gestação de <strong id="welcome-couple" class="text-slate-900">Mamãe & Papai</strong> para revelar uma <span class="italic font-semibold text-purple-700">pista exclusiva</span> sobre a chegada de:
+            </p>
+
+            <!-- Pílulas com os Nomes do Bebê -->
+            <div class="flex items-center justify-center gap-3 mb-7">
+                <div class="flex-1 max-w-[165px] py-3 px-4 rounded-2xl bg-sky-50/90 border border-sky-200/80 shadow-2xs">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 block">Se for Menino</span>
+                    <span id="welcome-boy" class="font-editorial text-lg sm:text-xl font-bold text-sky-950">Benjamim</span>
+                </div>
+                <span class="font-editorial italic text-slate-400 text-lg">ou</span>
+                <div class="flex-1 max-w-[165px] py-3 px-4 rounded-2xl bg-pink-50/90 border border-pink-200/80 shadow-2xs">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-pink-600 block">Se for Menina</span>
+                    <span id="welcome-girl" class="font-editorial text-lg sm:text-xl font-bold text-pink-950">Helena</span>
+                </div>
+            </div>
+
+            <!-- Seleção de Perfil -->
+            <div class="text-left space-y-3">
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.15em] text-slate-400 block text-center mb-2">
+                    Escolha seu acesso para iniciar
+                </span>
+
+                <!-- Cartão 1: Pais -->
+                <button onclick="startFlow('parents')"
+                    class="w-full p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-sky-50/80 via-white to-pink-50/80 border border-purple-200/90 hover:border-purple-400 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3.5 text-left cursor-pointer group touch-target">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white shadow-xs border border-slate-100 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+                            🤰🤵
+                        </div>
+                        <div>
+                            <span class="block font-bold text-slate-900 text-base group-hover:text-purple-700 transition">
+                                Sou o Pai ou a Mãe
+                            </span>
+                            <span class="block text-xs text-slate-500 mt-0.5 leading-snug">
+                                Leitura profunda de 8 sinais exclusivos do casal
+                            </span>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-purple-100/70 flex items-center justify-center text-purple-600 shrink-0 group-hover:translate-x-1 transition">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- Cartão 2: Amigos / Família -->
+                <button onclick="startFlow('guest')"
+                    class="w-full p-4 sm:p-5 rounded-2xl bg-white/95 border border-slate-200/90 hover:border-sky-400 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3.5 text-left cursor-pointer group touch-target">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+                            🥂👨‍👩‍👧‍👦
+                        </div>
+                        <div>
+                            <span class="block font-bold text-slate-900 text-base group-hover:text-sky-700 transition">
+                                Sou Amigo(a) / Família
+                            </span>
+                            <span class="block text-xs text-slate-500 mt-0.5 leading-snug">
+                                Responder quiz (6 perguntas) + registrar palpite no bolão
+                            </span>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0 group-hover:translate-x-1 transition">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Atalho Direto para o Placar -->
+            <div class="mt-6 pt-5 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button onclick="goToScoreboard()" class="w-full touch-target bg-slate-100/90 hover:bg-slate-200/80 text-slate-700 font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="users" class="w-4 h-4 text-purple-600"></i>
+                    <span>Ver Placar & Lista de Palpites ao Vivo</span>
+                </button>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-4">
+                Segredo protegido sob sigilo absoluto por <strong id="welcome-guardian" class="text-slate-600">JP</strong>.
+            </p>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 2: QUIZ INTERATIVO (8 PERGUNTAS PAIS / 6 CONVIDADOS) -->
+        <!-- ========================================================= -->
+        <section id="screen-quiz" class="hidden glass-luxury rounded-[2rem] p-6 sm:p-8 fade-slide-up">
+            <!-- Topo do Quiz -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span id="quiz-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100/80 text-purple-800 text-[11px] font-bold tracking-wide">
+                    Quiz dos Pais
+                </span>
+                <span id="quiz-percent-label" class="text-xs font-extrabold text-slate-500">12%</span>
+            </div>
+
+            <!-- Barra de Progresso -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-400 mb-1.5">
+                    <span id="quiz-step-label">Pergunta 1 de 8</span>
+                    <span>Sintonia do Oráculo</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-purple-500 to-pink-500 rounded-full transition-all duration-500 ease-out" style="width: 12%"></div>
+                </div>
+            </div>
+
+            <!-- Corpo da Pergunta -->
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-50 to-pink-50 border border-white shadow-xs flex items-center justify-center text-2xl mb-3">
+                    <span id="quiz-emoji">🤰</span>
+                </div>
+                <h2 id="quiz-question-text" class="font-editorial text-xl sm:text-2xl font-bold text-slate-900 mb-5 leading-snug">
+                    Carregando pergunta...
+                </h2>
+
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Botões gerados via JS -->
+                </div>
+            </div>
+
+            <!-- Parecer Ambíguo do Oráculo -->
+            <div id="quiz-feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-sky-50/90 via-white to-pink-50/90 border border-purple-200/80 shadow-xs fade-slide-up">
+                <div class="flex items-start gap-3">
+                    <span class="text-2xl shrink-0 mt-0.5">🔮</span>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-700 block mb-1">
+                            Parecer do Oráculo
+                        </span>
+                        <p id="quiz-feedback-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+                </div>
+                <button onclick="nextQuestion()" id="btn-next-question" class="mt-4 w-full btn-luxury text-white font-bold text-sm py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Próxima Pergunta</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 3: FORMULÁRIO DO BOLÃO (EXCLUSIVO PARA CONVIDADOS)   -->
+        <!-- ========================================================= -->
+        <section id="screen-vote" class="hidden glass-luxury rounded-[2rem] p-6 sm:p-8 fade-slide-up">
+            <div class="text-center mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/90 text-emerald-800 text-xs font-bold mb-3">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>Sinais Analisados</span>
+                </span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                    Registre seu Palpite
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
+                    Entre para a lista oficial dos convidados e desbloqueie a sua <strong>pista exclusiva</strong>:
+                </p>
+            </div>
+
+            <div class="space-y-5">
+                <!-- 1. Nome -->
+                <div>
+                    <label for="voter-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                        1. Seu Nome ou Apelido
+                    </label>
+                    <input type="text" id="voter-name" maxlength="30" placeholder="Ex: Tia Clara, Primo Rafa..."
+                        class="w-full touch-target px-4 py-3.5 rounded-2xl border-2 border-slate-200/90 focus:border-purple-500 focus:outline-none text-base font-semibold text-slate-900 bg-white/95 transition">
+                </div>
+
+                <!-- 2. Lado da Mãe ou Lado do Pai -->
+                <div>
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                        2. De qual lado você veio?
+                    </span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="side-mom" onclick="selectSide('mom')"
+                            class="side-btn touch-target p-3.5 rounded-2xl border-2 border-slate-200/90 bg-white/95 hover:border-purple-400 transition flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-xl">👩</span>
+                            <span class="text-xs font-extrabold text-slate-800">Lado da Mãe</span>
+                            <span id="vote-mom-name" class="text-xs font-semibold text-purple-600 truncate max-w-full">(Mamãe)</span>
+                        </button>
+
+                        <button type="button" id="side-dad" onclick="selectSide('dad')"
+                            class="side-btn touch-target p-3.5 rounded-2xl border-2 border-slate-200/90 bg-white/95 hover:border-indigo-400 transition flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-xl">👨</span>
+                            <span class="text-xs font-extrabold text-slate-800">Lado do Pai</span>
+                            <span id="vote-dad-name" class="text-xs font-semibold text-indigo-600 truncate max-w-full">(Papai)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Palpite Menino ou Menina -->
+                <div>
+                    <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                        3. Qual é o seu palpite final?
+                    </span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="choice-boy" onclick="selectTeam('boy')"
+                            class="team-btn touch-target p-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 hover:bg-sky-100/70 transition flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-2xl">💙</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">Menino</span>
+                            <span id="vote-boy-name" class="font-editorial text-lg font-bold text-sky-950">Benjamim</span>
+                        </button>
+
+                        <button type="button" id="choice-girl" onclick="selectTeam('girl')"
+                            class="team-btn touch-target p-4 rounded-2xl border-2 border-pink-200 bg-pink-50/60 hover:bg-pink-100/70 transition flex flex-col items-center justify-center gap-1 cursor-pointer">
+                            <span class="text-2xl">💖</span>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-pink-600">Menina</span>
+                            <span id="vote-girl-name" class="font-editorial text-lg font-bold text-pink-950">Helena</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="submitVote()" id="btn-submit-vote" class="w-full btn-revelacao text-white font-bold text-base py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <span>Confirmar Palpite e Ver Pista</span>
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 4: TROLLAGEM + PLACAR AO VIVO DOS CONVIDADOS         -->
+        <!-- ========================================================= -->
+        <section id="screen-scoreboard" class="hidden space-y-5 fade-slide-up">
+
+            <!-- CARD A: ARMADILHA / SCANNER DE REVELAÇÃO -->
+            <div id="clue-trap-card" class="glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-purple-200/90 relative overflow-hidden">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100/90 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span id="trap-badge-text">Dossiê Confidencial Pronto</span>
+                </div>
+
+                <h3 id="trap-title" class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
+                    O Veredito do Oráculo
+                </h3>
+                <p id="trap-subtitle" class="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto mb-6 leading-relaxed">
+                    Cruzamos todos os dados com o arquivo criptografado guardado por <strong id="trap-guardian-name" class="text-slate-900">JP</strong>.
+                </p>
+
+                <!-- Scanner Interativo para Pais (Toque e segure ou clique) -->
+                <div id="parents-scanner-box" class="hidden mb-5">
+                    <button type="button" id="btn-biometric-scan"
+                        onmousedown="startHoldScan()" onmouseup="cancelHoldScan()" onmouseleave="cancelHoldScan()"
+                        ontouchstart="startHoldScan(event)" ontouchend="cancelHoldScan()"
+                        class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-sky-500 via-purple-600 to-pink-500 text-white flex flex-col items-center justify-center shadow-xl scanner-pulse select-none cursor-pointer active:scale-95 transition">
+                        <i data-lucide="fingerprint" class="w-10 h-10 mb-0.5"></i>
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider">Segure 2s</span>
+                    </button>
+                    <div class="w-48 h-1.5 bg-slate-200 rounded-full mx-auto mt-4 overflow-hidden">
+                        <div id="scan-hold-bar" class="h-full bg-purple-600 transition-all duration-75" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-500 mt-2">
+                        Mantenha o dedo pressionado na digital para cruzar as energias do casal
+                    </p>
+                </div>
+
+                <!-- Botão Padrão de Desbloqueio -->
+                <button onclick="triggerPrank()" id="btn-unlock-verdict" class="w-full btn-revelacao text-white font-extrabold text-sm sm:text-base py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="unlock" class="w-5 h-5"></i>
+                    <span>DESBLOQUEAR VEREDITO AGORA</span>
+                </button>
+            </div>
+
+            <!-- CARD B: A REVELAÇÃO DA TROLLAGEM -->
+            <div id="prank-result-card" class="hidden glass-luxury rounded-[2rem] p-6 sm:p-8 text-center border-2 border-pink-300 bg-white/95 fade-slide-up">
+                <div class="text-5xl mb-3 animate-bounce">😂🤫🎉</div>
+                <span class="inline-block px-3.5 py-1 rounded-full bg-pink-100 text-pink-700 text-[11px] font-extrabold uppercase tracking-widest mb-2">
+                    Pegadinha do Oráculo
+                </span>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-slate-900 leading-tight mb-4">
+                    Achou mesmo que eu ia entregar o ouro?!
+                </h2>
+
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 via-purple-50/70 to-pink-50 border border-purple-200/80 text-slate-800 text-sm sm:text-base leading-relaxed mb-5">
+                    A única pista oficial é: o <strong id="prank-guardian" class="text-purple-700">JP</strong> já sabe se vem aí <strong id="prank-boy" class="text-sky-700">o Benjamim</strong> ou <strong id="prank-girl" class="text-pink-700">a Helena</strong>, está rindo da ansiedade de vocês e <strong>só vai revelar no <span id="prank-day" class="underline decoration-purple-500 decoration-2">Domingo</span></strong>!
+                    <br><br>
+                    <span class="font-bold text-slate-900">Continuem curiosos até a hora da revelação! 😎</span>
+                </div>
+
+                <button onclick="shareOnWhatsApp()" class="w-full touch-target bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base py-4 px-5 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="share-2" class="w-5 h-5"></i>
+                    <span>Compartilhar Link no WhatsApp</span>
+                </button>
+            </div>
+
+            <!-- CARD C: PLACAR AO VIVO & LISTA DE CONVIDADOS -->
+            <div class="glass-luxury rounded-[2rem] p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-editorial text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <span>📊</span> Placar dos Convidados
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5" id="total-votes-label">Carregando palpites...</p>
+                    </div>
+                    <button onclick="goToVoteFromScoreboard()" class="touch-target text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-100/80 hover:bg-purple-200/80 px-3.5 py-2 rounded-xl transition cursor-pointer">
+                        + Deixar meu palpite
+                    </button>
+                </div>
+
+                <!-- Barra Comparativa Azul vs Rosa -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs sm:text-sm font-extrabold mb-1.5">
+                        <span class="text-sky-700"><span id="score-boy-name">Menino</span> · <span id="score-boy-pct">50%</span></span>
+                        <span class="text-pink-700"><span id="score-girl-pct">50%</span> · <span id="score-girl-name">Menina</span></span>
+                    </div>
+                    <div class="w-full h-3.5 bg-pink-200/90 rounded-full overflow-hidden flex shadow-inner">
+                        <div id="score-bar-boy" class="h-full bg-sky-500 transition-all duration-700" style="width: 50%"></div>
+                        <div id="score-bar-girl" class="h-full bg-pink-500 transition-all duration-700" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <!-- Filtros por Família (Todos / Lado da Mãe / Lado do Pai) -->
+                <div class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-2xl mb-5">
+                    <button type="button" onclick="setListFilter('all')" id="filter-all"
+                        class="filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer">
+                        Todos (<span id="count-filter-all">0</span>)
+                    </button>
+                    <button type="button" onclick="setListFilter('mom')" id="filter-mom"
+                        class="filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer truncate">
+                        👩 <span id="filter-mom-label">Mãe</span> (<span id="count-filter-mom">0</span>)
+                    </button>
+                    <button type="button" onclick="setListFilter('dad')" id="filter-dad"
+                        class="filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer truncate">
+                        👨 <span id="filter-dad-label">Pai</span> (<span id="count-filter-dad">0</span>)
+                    </button>
+                </div>
+
+                <!-- Colunas Time Menino vs Time Menina -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Coluna Menino -->
+                    <div class="rounded-2xl bg-sky-50/75 border border-sky-200/80 p-3.5">
+                        <div class="flex items-center justify-between border-b border-sky-200/70 pb-2 mb-2.5">
+                            <span class="text-xs font-extrabold text-sky-900 uppercase tracking-wide">💙 <span id="list-boy-title">Menino</span></span>
+                            <span id="count-boy" class="text-xs font-extrabold bg-sky-200/90 text-sky-950 px-2.5 py-0.5 rounded-full">0</span>
+                        </div>
+                        <ul id="list-boy-voters" class="space-y-2 text-xs sm:text-sm max-h-64 overflow-y-auto pr-0.5">
+                            <li class="text-slate-400 italic text-xs py-2 text-center">Nenhum palpite ainda...</li>
+                        </ul>
+                    </div>
+
+                    <!-- Coluna Menina -->
+                    <div class="rounded-2xl bg-pink-50/75 border border-pink-200/80 p-3.5">
+                        <div class="flex items-center justify-between border-b border-pink-200/70 pb-2 mb-2.5">
+                            <span class="text-xs font-extrabold text-pink-900 uppercase tracking-wide">💖 <span id="list-girl-title">Menina</span></span>
+                            <span id="count-girl" class="text-xs font-extrabold bg-pink-200/90 text-pink-950 px-2.5 py-0.5 rounded-full">0</span>
+                        </div>
+                        <ul id="list-girl-voters" class="space-y-2 text-xs sm:text-sm max-h-64 overflow-y-auto pr-0.5">
+                            <li class="text-slate-400 italic text-xs py-2 text-center">Nenhum palpite ainda...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE SUSPENSE (3 SEGUNDOS ANTES DA TROLLAGEM)         -->
+    <!-- ========================================================= -->
+    <div id="suspense-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full text-center shadow-2xl fade-slide-up">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-full border-4 border-purple-100 border-t-purple-600 animate-spin flex items-center justify-center">
+                <span class="text-2xl">🔮</span>
+            </div>
+            <h3 id="suspense-title" class="font-editorial text-xl font-bold text-slate-900 mb-2">
+                Cruzando vibrações...
+            </h3>
+            <p id="suspense-sub" class="text-xs sm:text-sm text-slate-500">
+                Consultando os arquivos secretos do Guardião...
+            </p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: PAINEL DO GUARDIÃO (CONFIGURAÇÃO + GITHUB PAGES)   -->
+    <!-- ========================================================= -->
+    <div id="config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-[2rem] p-5 sm:p-7 max-w-lg w-full shadow-2xl my-6 fade-slide-up">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🤫</span>
+                    <div>
+                        <h3 class="font-editorial text-xl font-bold text-slate-900">Painel do Guardião</h3>
+                        <p class="text-xs text-slate-500">Configure os dados do evento e o banco em nuvem</p>
+                    </div>
+                </div>
+                <button onclick="closeConfigModal()" class="touch-target p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Nomes dos Pais -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-purple-700 mb-1">Nome da Mãe</label>
+                        <input type="text" id="cfg-mom" placeholder="Ex: Mariana" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-indigo-700 mb-1">Nome do Pai</label>
+                        <input type="text" id="cfg-dad" placeholder="Ex: Lucas" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Nomes dos Bebês -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-sky-600 mb-1">Nome (Menino)</label>
+                        <input type="text" id="cfg-boy" placeholder="Ex: Benjamim" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sm font-semibold focus:border-sky-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-pink-600 mb-1">Nome (Menina)</label>
+                        <input type="text" id="cfg-girl" placeholder="Ex: Helena" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-pink-200 bg-pink-50/40 text-sm font-semibold focus:border-pink-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Guardião e Dia -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Guardião do Segredo</label>
+                        <input type="text" id="cfg-guardian" placeholder="Seu nome" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:border-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Dia do Evento</label>
+                        <select id="cfg-day" class="w-full touch-target px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:border-purple-500 focus:outline-none">
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo" selected>Domingo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Firebase Config Opcional para GitHub Pages -->
+                <div class="pt-1">
+                    <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+                        <summary class="text-xs font-bold text-slate-700 cursor-pointer flex items-center justify-between">
+                            <span>🔥 Firebase Próprio (Opcional para GitHub Pages)</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <div class="mt-2.5 space-y-2">
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Cole abaixo o objeto JSON do seu projeto Firebase (Firestore) para sincronizar os votos entre todos os celulares no GitHub Pages:
+                            </p>
+                            <textarea id="cfg-firebase-json" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+                                class="w-full p-2.5 rounded-xl border border-slate-300 text-[11px] font-mono bg-white focus:border-purple-500 focus:outline-none"></textarea>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="pt-2 space-y-2.5">
+                    <button onclick="saveAndCopyLink()" class="w-full btn-revelacao text-white font-bold text-sm py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="link" class="w-4 h-4"></i>
+                        <span>Salvar e Copiar Link Pronto</span>
+                    </button>
+
+                    <button onclick="downloadConfiguredHtml()" class="w-full touch-target bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-2xl transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Baixar index.html Pronto pro GitHub</span>
+                    </button>
+
+                    <button onclick="clearTestVotes()" id="btn-clear-votes" class="w-full touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Limpar palpites de teste</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT PRINCIPAL (FIREBASE + FALLBACK + QUIZ + BOLÃO)     -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, getDocs, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração embutida (atualizada automaticamente ao baixar o index.html pelo Painel do Guardião)
+        const EMBEDDED_CONFIG = {
+    mom: "Mamãe",
+    dad: "Papai",
+    boy: "Benjamim",
+    girl: "Helena",
+    guardian: "JP",
+    day: "Domingo",
+    firebaseJson: '{"apiKey":"AIzaSyCTxpxhvVqrCrbRSlR3n1lWtraM2IsCXSM","authDomain":"cha-revelacao-ee108.firebaseapp.com","projectId":"cha-revelacao-ee108","storageBucket":"cha-revelacao-ee108.firebasestorage.app","messagingSenderId":"362974784817","appId":"1:362974784817:web:a32773eb114ce695459410"}'
+};
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const hasUrlParams = urlParams.has('menino') || urlParams.has('menina') || urlParams.has('mae') || urlParams.has('pai');
+
+        // Carrega dados salvos localmente se existirem
+        let storedLocalConfig = {};
+        try {
+            storedLocalConfig = JSON.parse(localStorage.getItem('oraculo_cha_config') || '{}');
+        } catch (e) { storedLocalConfig = {}; }
+
+        window.appConfig = {
+            mom: urlParams.get('mae') || storedLocalConfig.mom || EMBEDDED_CONFIG.mom,
+            dad: urlParams.get('pai') || storedLocalConfig.dad || EMBEDDED_CONFIG.dad,
+            boy: urlParams.get('menino') || storedLocalConfig.boy || EMBEDDED_CONFIG.boy,
+            girl: urlParams.get('menina') || storedLocalConfig.girl || EMBEDDED_CONFIG.girl,
+            guardian: urlParams.get('guardiao') || storedLocalConfig.guardian || EMBEDDED_CONFIG.guardian,
+            day: urlParams.get('dia') || storedLocalConfig.day || EMBEDDED_CONFIG.day,
+            firebaseJson: storedLocalConfig.firebaseJson || EMBEDDED_CONFIG.firebaseJson
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let votesList = [];
+        let unsubscribeVotes = null;
+        let unsubscribeConfig = null;
+        let confirmClearPending = false;
+        let currentListFilter = 'all';
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'oraculo-cha-revelacao-v2';
+
+        // Carrega palpites locais como fallback inicial
+        function loadLocalVotes() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('oraculo_cha_votes') || '[]');
+                if (Array.isArray(saved)) votesList = saved;
+            } catch (e) { votesList = []; }
+        }
+
+        function saveLocalVotes() {
+            try {
+                localStorage.setItem('oraculo_cha_votes', JSON.stringify(votesList));
+            } catch (e) {}
+        }
+
+        // Inicializa Firebase (usa __firebase_config do ambiente ou o JSON colado pelo Guardião)
+        async function initFirebase() {
+            loadLocalVotes();
+            renderScoreboard();
+
+            let activeFirebaseConfig = null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try { activeFirebaseConfig = JSON.parse(__firebase_config); } catch (e) {}
+            } else if (window.appConfig.firebaseJson) {
+                try { activeFirebaseConfig = JSON.parse(window.appConfig.firebaseJson); } catch (e) {}
+            }
+
+            if (!activeFirebaseConfig) return;
+
+            try {
+                const app = getApps().length ? getApps()[0] : initializeApp(activeFirebaseConfig, 'oraculo-app');
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                subscribeToConfig();
+                subscribeToVotes();
+            } catch (err) {
+                console.warn("Usando armazenamento local como fallback:", err);
+            }
+        }
+
+        function subscribeToConfig() {
+            if (!db || !currentUser) return;
+            if (unsubscribeConfig) unsubscribeConfig();
+
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
+            unsubscribeConfig = onSnapshot(configDocRef, (snap) => {
+                if (snap.exists() && !hasUrlParams) {
+                    const data = snap.data();
+                    window.appConfig = {
+                        ...window.appConfig,
+                        mom: data.mom || window.appConfig.mom,
+                        dad: data.dad || window.appConfig.dad,
+                        boy: data.boy || window.appConfig.boy,
+                        girl: data.girl || window.appConfig.girl,
+                        guardian: data.guardian || window.appConfig.guardian,
+                        day: data.day || window.appConfig.day
+                    };
+                    document.getElementById('guardian-banner').classList.add('hidden');
+                    window.updateUIWithConfig();
+                }
+            }, (err) => console.error("Erro config snapshot:", err));
+        }
+
+        function subscribeToVotes() {
+            if (!db || !currentUser) return;
+            if (unsubscribeVotes) unsubscribeVotes();
+
+            const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+            unsubscribeVotes = onSnapshot(votesRef, (snapshot) => {
+                const fetched = [];
+                snapshot.forEach((docSnap) => {
+                    fetched.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                fetched.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                votesList = fetched;
+                saveLocalVotes();
+                renderScoreboard();
+            }, (err) => console.error("Erro votos snapshot:", err));
+        }
+
+        window.saveVoteToCloud = async function(name, side, team) {
+            const newVote = {
+                name: name.trim(),
+                side: side,
+                team: team,
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+                await addDoc(votesRef, newVote);
+            } else {
+                votesList.unshift({ id: 'local_' + Date.now(), ...newVote });
+                saveLocalVotes();
+                renderScoreboard();
+            }
+        };
+
+        window.saveConfigToCloud = async function(cfg) {
+            try {
+                localStorage.setItem('oraculo_cha_config', JSON.stringify(cfg));
+            } catch (e) {}
+
+            if (!db || !currentUser) return;
+            try {
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_oraculo', 'principal');
+                await setDoc(configDocRef, {
+                    mom: cfg.mom,
+                    dad: cfg.dad,
+                    boy: cfg.boy,
+                    girl: cfg.girl,
+                    guardian: cfg.guardian,
+                    day: cfg.day,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.error("Erro ao salvar config no Firestore:", e);
+            }
+        };
+
+        window.clearTestVotes = async function() {
+            const btn = document.getElementById('btn-clear-votes');
+            if (!confirmClearPending) {
+                confirmClearPending = true;
+                btn.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> <span>Toque novamente para confirmar</span>`;
+                btn.classList.add('bg-rose-600', 'text-white');
+                lucide.createIcons();
+                setTimeout(() => {
+                    confirmClearPending = false;
+                    btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites de teste</span>`;
+                    btn.classList.remove('bg-rose-600', 'text-white');
+                    lucide.createIcons();
+                }, 4000);
+                return;
+            }
+
+            confirmClearPending = false;
+            btn.disabled = true;
+            btn.textContent = "Limpando...";
+
+            try {
+                if (db && currentUser) {
+                    const votesRef = collection(db, 'artifacts', appId, 'public', 'data', 'palpites_cha');
+                    const snap = await getDocs(votesRef);
+                    const deletions = [];
+                    snap.forEach((docSnap) => {
+                        deletions.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'palpites_cha', docSnap.id)));
+                    });
+                    await Promise.all(deletions);
+                }
+                votesList = [];
+                saveLocalVotes();
+                renderScoreboard();
+                showToast("Palpites limpos com sucesso! 🧹", "success");
+            } catch (e) {
+                showToast("Não foi possível limpar os palpites.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites de teste</span>`;
+                btn.classList.remove('bg-rose-600', 'text-white');
+                lucide.createIcons();
+            }
+        };
+
+        // ==========================================
+        // ATUALIZAÇÃO DA INTERFACE COM OS NOMES
+        // ==========================================
+        window.updateUIWithConfig = function() {
+            const { mom, dad, boy, girl, guardian, day, firebaseJson } = window.appConfig;
+            const coupleText = `${mom} & ${dad}`;
+
+            document.getElementById('header-couple').textContent = coupleText;
+            document.getElementById('welcome-couple').textContent = coupleText;
+            document.getElementById('welcome-boy').textContent = boy;
+            document.getElementById('welcome-girl').textContent = girl;
+            document.getElementById('welcome-guardian').textContent = guardian;
+
+            document.getElementById('vote-mom-name').textContent = `(${mom})`;
+            document.getElementById('vote-dad-name').textContent = `(${dad})`;
+            document.getElementById('vote-boy-name').textContent = boy;
+            document.getElementById('vote-girl-name').textContent = girl;
+
+            document.getElementById('trap-guardian-name').textContent = guardian;
+            document.getElementById('prank-guardian').textContent = guardian;
+            document.getElementById('prank-boy').textContent = `o ${boy}`;
+            document.getElementById('prank-girl').textContent = `a ${girl}`;
+            document.getElementById('prank-day').textContent = day;
+
+            document.getElementById('score-boy-name').textContent = boy;
+            document.getElementById('score-girl-name').textContent = girl;
+            document.getElementById('list-boy-title').textContent = boy;
+            document.getElementById('list-girl-title').textContent = girl;
+            document.getElementById('filter-mom-label').textContent = mom;
+            document.getElementById('filter-dad-label').textContent = dad;
+
+            // Modal
+            document.getElementById('cfg-mom').value = mom;
+            document.getElementById('cfg-dad').value = dad;
+            document.getElementById('cfg-boy').value = boy;
+            document.getElementById('cfg-girl').value = girl;
+            document.getElementById('cfg-guardian').value = guardian;
+            document.getElementById('cfg-day').value = day;
+            document.getElementById('cfg-firebase-json').value = firebaseJson || '';
+
+            renderScoreboard();
+        };
+
+        // ==========================================
+        // QUIZZES (8 PERGUNTAS PAIS / 6 CONVIDADOS)
+        // ==========================================
+        let userRole = 'guest';
+        let currentQuestionIndex = 0;
+
+        function getParentQuestions() {
+            const { mom, dad, boy, girl } = window.appConfig;
+            return [
+                {
+                    emoji: "🤰",
+                    question: `Observando no espelho hoje, como está o formato da barriga da ${mom}?`,
+                    options: [
+                        { text: "Mais pontuda pra frente (quase não aparece de costas)", feedback: `Tradição clássica de ${boy}! Porém, nossa base de dados mostra que 51% das gestações da ${girl} também deixam a barriga exatamente assim...` },
+                        { text: "Mais redondinha e espalhada na cintura", feedback: `As avós juram que barriga redonda é certeza de ${girl}! Mas o algoritmo detectou que o ${boy} também adora se acomodar desse jeitinho...` },
+                        { text: "Muda de formato dependendo do horário do dia", feedback: `Leitura camaleônica! Esse comportamento acontece exatamente na mesma proporção tanto para ${boy} quanto para ${girl}.` }
+                    ]
+                },
+                {
+                    emoji: "🍫🍋",
+                    question: `Qual desejo alimentar falou mais alto na casa de ${mom} & ${dad}?`,
+                    options: [
+                        { text: "Doces, chocolates, sorvetes e sobremesas", feedback: `Glicose em alta costuma apontar para a doçura da ${girl}... exceto quando o ${boy} resolve puxar o paladar do ${dad}!` },
+                        { text: "Salgados, limão, frutas cítricas e comida bem temperada", feedback: `Assinatura forte de ${boy} segundo os antigos... mas a ${girl} também adora fazer a ${mom} pedir algo bem azedinho!` },
+                        { text: "Vontade de coisas aleatórias às 23h da noite", feedback: `Padrão de madrugada detectado! Tanto ${boy} quanto ${girl} já estão treinando o ${dad} para sair em missões noturnas.` }
+                    ]
+                },
+                {
+                    emoji: "😴⚡",
+                    question: `Como está o nível de energia da ${mom} nas últimas semanas?`,
+                    options: [
+                        { text: "Modo soneca ativado: dorme em qualquer lugar", feedback: `Gastar tanta energia assim é bem típico da chegada do ${boy}, embora a ${girl} também adore um cochilo reforçado!` },
+                        { text: "No 220v querendo organizar gavetas e o quartinho", feedback: `Instinto de preparação a todo vapor! Muito comum esperando a ${girl}, mas o ${boy} também deixa a mãe ligada na tomada!` },
+                        { text: "Um dia dorme 12h seguidas, no outro acorda às 5h", feedback: `Oscilação perfeita! O radar do Oráculo ficou exatamente 50% ${boy} e 50% ${girl} com essa resposta.` }
+                    ]
+                },
+                {
+                    emoji: "🎭😭",
+                    question: `No quesito emoções: qual cena já rendeu risada ou lágrima nessa gestação?`,
+                    options: [
+                        { text: `A ${mom} se emocionou vendo comercial ou vídeo fofo`, feedback: `Sensibilidade nível máximo! Costuma indicar a chegada da ${girl}... mas o ${boy} também deixa o coração da mãe mole desse jeito!` },
+                        { text: `O ${dad} ficou mais ansioso e sensível que a própria mãe`, feedback: `Gravidez simpática confirmada! Ao imaginar o rostinho de ${boy} ou de ${girl}, o ${dad} já perdeu a postura.` },
+                        { text: "Mudança de humor de 0 a 100 em 5 segundos", feedback: `Assinatura hormonal dupla! Esse poder de persuasão pertence tanto ao ${boy} quanto à ${girl}.` }
+                    ]
+                },
+                {
+                    emoji: "🌙✨",
+                    question: `Vocês já tiveram algum sonho revelador ou intuição forte sobre o bebê?`,
+                    options: [
+                        { text: `Sonhamos claramente com um menino (${boy})`, feedback: `Cuidado com os sonhos! Dizem que sonhar com ${boy} significa que vem ${girl}... ou será um aviso real do ${boy}? O sistema travou na dúvida!` },
+                        { text: `Sonhamos claramente com uma menina (${girl})`, feedback: `Na tabela do Oráculo, sonhar com ${girl} tem exatamente 50% de chance de ser a ${girl} e 50% de ser o ${boy} disfarçado!` },
+                        { text: "Cada dia um acorda achando uma coisa diferente", feedback: `Empate técnico dentro da própria casa! Nem o subconsciente de ${mom} & ${dad} entrou em acordo ainda.` }
+                    ]
+                },
+                {
+                    emoji: "💓🩺",
+                    question: `Nos ultrassons, como o bebê tem se comportado na frente da câmera?`,
+                    options: [
+                        { text: "Não para quieto, parece que está jogando bola", feedback: `Agitação pura! Muita gente diz que é o ${boy} treinando chute, mas a ${girl} também adora dar piruetas no ultrassom!` },
+                        { text: "Todo tímido(a), escondendo o rosto ou cruzando as pernas", feedback: `Fazendo suspense desde cedo! Estilo clássico da ${girl}... ou do ${boy} já combinando a pegadinha com o Guardião!` },
+                        { text: "Coração batendo rápido igual trem-bala", feedback: `Batimento de campeão(ã)! Acima de 140 bpm empatam rigorosamente ${boy} e ${girl} no nosso algoritmo.` }
+                    ]
+                },
+                {
+                    emoji: "🍼💩",
+                    question: `Sinceridade total: quem vai trocar mais fraldas de madrugada?`,
+                    options: [
+                        { text: `O ${dad} (já está fazendo curso intensivo)`, feedback: `Coragem admirável! Se vier o ${boy}, a mira vai testar os reflexos dele. Se vier a ${girl}, o charme dela vai fazê-lo levantar sorrindo!` },
+                        { text: `A ${mom} (porque o ${dad} tem sono de pedra)`, feedback: `Eficiência materna máxima! Tanto ${boy} quanto ${girl} já sabem quem comanda o turno da madrugada.` },
+                        { text: "Vão tirar no par ou ímpar toda vez que chorar", feedback: `Estratégia justa! O Oráculo calculou que ${boy} e ${girl} vão dar exatamente a mesma quantidade de trabalho!` }
+                    ]
+                },
+                {
+                    emoji: "📸🥹",
+                    question: `Última pergunta: na hora H do nascimento, quem vai chorar primeiro?`,
+                    options: [
+                        { text: `O ${dad} vai se desmanchar antes mesmo de ouvir o choro`, feedback: `Coração mole detectado! Ao ver o rosto de ${boy} ou de ${girl}, as lágrimas dele já estão 100% garantidas.` },
+                        { text: `A ${mom}, de pura emoção e alívio`, feedback: `Emoção indescritível! Esse momento mágico tem a mesma assinatura vibracional tanto para ${boy} quanto para ${girl}.` },
+                        { text: "Os dois vão chorar mais alto que o próprio bebê", feedback: `Cálculo finalizado! Os 8 sinais de ${mom} & ${dad} foram processados. Avance para desbloquear o veredito!` }
+                    ]
+                }
+            ];
+        }
+
+        function getGuestQuestions() {
+            const { mom, dad, boy, girl } = window.appConfig;
+            return [
+                {
+                    emoji: "✨",
+                    question: `Para quem convive com ${mom} & ${dad}, qual energia está mais forte nessa gestação?`,
+                    options: [
+                        { text: `Energia total de menino (${boy})`, feedback: `Sua intuição puxou forte para o ${boy}! Mas o Oráculo cruzou com os sinais da ${mom} e detectou interferência da ${girl}...` },
+                        { text: `Energia total de menina (${girl})`, feedback: `Vibração forte para a ${girl}! Porém, os astros do ${dad} acabaram de mandar um sinal oposto para o ${boy}...` },
+                        { text: "Tá impossível decifrar, é um mistério completo", feedback: `Você captou exatamente o que o algoritmo está vendo: empate absoluto entre ${boy} e ${girl}!` }
+                    ]
+                },
+                {
+                    emoji: "🧬👀",
+                    question: `Quando o bebê nascer, com quem você acha que vai parecer mais?`,
+                    options: [
+                        { text: `A cara da ${mom} (xerox perfeita)`, feedback: `Se puxar a ${mom}, pode ser tanto o ${boy} com os olhos dela quanto a ${girl} idêntica a ela!` },
+                        { text: `A cara do ${dad} (não precisa nem de exame)`, feedback: `Mini ${dad} na área! Esse visual fica igualmente incrível no ${boy} ou na ${girl}!` },
+                        { text: "Uma mistura perfeita dos dois", feedback: `Combinação genética imbatível! Isso mantém ${boy} e ${girl} exatamente empatados na análise.` }
+                    ]
+                },
+                {
+                    emoji: "🍫🍋",
+                    question: `Pelo apetite da ${mom} ultimamente, o bebê está pedindo mais o quê?`,
+                    options: [
+                        { text: "Doces, chocolates e sobremesas", feedback: `Dizem que doce chama a ${girl}... mas o ${boy} também adora um açúcar extra!` },
+                        { text: "Salgados, limão e comida bem temperada", feedback: `Clássico paladar atribuído ao ${boy}... embora a ${girl} também adore azedar a vida da mãe!` },
+                        { text: "Come de tudo e está sempre com fome", feedback: `Apetite de campeão(ã)! Confirmado que puxou ${mom} & ${dad}, sem revelar se é ${boy} ou ${girl}.` }
+                    ]
+                },
+                {
+                    emoji: "🍼😱",
+                    question: `Quem dos dois vai ficar mais desesperado na primeira troca de fralda explosiva?`,
+                    options: [
+                        { text: `O ${dad} vai pedir socorro na hora`, feedback: `Seja o ${boy} ou a ${girl}, o ${dad} já está sendo preparado psicologicamente pelo Oráculo!` },
+                        { text: `A ${mom} vai chamar reforços`, feedback: `Ninguém está 100% pronto para esse momento, venha o ${boy} ou a ${girl}!` },
+                        { text: "Vão tirar de letra como profissionais", feedback: `Confiança total no casal! O nível de preparo é o mesmo para ${boy} e ${girl}.` }
+                    ]
+                },
+                {
+                    emoji: "🎁🛍️",
+                    question: `Na hora de escolher o presente, qual vitrine te chama mais atenção?`,
+                    options: [
+                        { text: `Roupas e brinquedos do ${boy}`, feedback: `Seu coração já escolheu um lado! Mas será que a realidade vai concordar com você?` },
+                        { text: `Laços, vestidos e coisas da ${girl}`, feedback: `Visualizando o enxoval da ${girl}! Vamos ver se o seu palpite bate com o segredo...` },
+                        { text: "Compro coisas neutras só por garantia", feedback: `Estratégia inteligente para não errar entre ${boy} e ${girl}!` }
+                    ]
+                },
+                {
+                    emoji: "🔮🥂",
+                    question: `Última pergunta: você confia mesmo na sua intuição para esse palpite?`,
+                    options: [
+                        { text: "100%! Nunca erro um chá revelação", feedback: `Autoconfiança lá em cima! Agora registre seu nome e seu lado para eternizar seu palpite no placar!` },
+                        { text: "Chutei completamente no escuro", feedback: `Às vezes o chute no escuro acerta na mosca! Vamos registrar seu voto agora.` },
+                        { text: "Só vim pela comida e pela festa", feedback: `Sinceridade premiada! Registre seu palpite abaixo para liberar sua pista exclusiva.` }
+                    ]
+                }
+            ];
+        }
+
+        window.startFlow = function(role) {
+            userRole = role;
+            currentQuestionIndex = 0;
+            const badge = document.getElementById('quiz-mode-badge');
+            if (role === 'parents') {
+                badge.textContent = "🤰🤵 Quiz Exclusivo dos Pais · 8 Sinais";
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold tracking-wide";
+            } else {
+                badge.textContent = "🥂 Quiz dos Convidados · 6 Perguntas";
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold tracking-wide";
+            }
+            showScreen('screen-quiz');
+            renderQuestion();
+        };
+
+        function getActiveQuestions() {
+            return userRole === 'parents' ? getParentQuestions() : getGuestQuestions();
+        }
+
+        function renderQuestion() {
+            const questions = getActiveQuestions();
+            const q = questions[currentQuestionIndex];
+            const total = questions.length;
+            const pct = Math.round(((currentQuestionIndex + 1) / total) * 100);
+
+            document.getElementById('quiz-step-label').textContent = `Pergunta ${currentQuestionIndex + 1} de ${total}`;
+            document.getElementById('quiz-percent-label').textContent = `${pct}%`;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('quiz-emoji').textContent = q.emoji;
+            document.getElementById('quiz-question-text').textContent = q.question;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt-btn touch-target w-full text-left p-4 rounded-2xl border-2 border-slate-200/90 hover:border-purple-400 bg-white/95 hover:bg-purple-50/40 font-semibold text-sm sm:text-base text-slate-700 transition flex items-center justify-between gap-3 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="leading-snug">${opt.text}</span>
+                    <span class="w-6 h-6 rounded-full border-2 border-slate-300 shrink-0 flex items-center justify-center text-xs font-bold text-transparent">✓</span>
+                `;
+                btn.onclick = () => selectOption(idx, opt.feedback);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIdx, feedbackText) {
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === selectedIdx) {
+                    btn.classList.remove('border-slate-200/90', 'bg-white/95');
+                    btn.classList.add('border-purple-600', 'bg-purple-50/90', 'text-purple-950');
+                    const circle = btn.querySelector('span:last-child');
+                    circle.classList.remove('border-slate-300', 'text-transparent');
+                    circle.classList.add('border-purple-600', 'bg-purple-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            document.getElementById('quiz-feedback-text').textContent = feedbackText;
+            feedbackBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('btn-next-question');
+            const isLast = currentQuestionIndex === getActiveQuestions().length - 1;
+            if (isLast) {
+                nextBtn.innerHTML = userRole === 'parents'
+                    ? `<span>Ir para o Veredito do Casal</span> <i data-lucide="sparkles" class="w-4 h-4"></i>`
+                    : `<span>Registrar Meu Palpite</span> <i data-lucide="sparkles" class="w-4 h-4"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Próxima Pergunta</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        window.nextQuestion = function() {
+            const questions = getActiveQuestions();
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                if (userRole === 'parents') {
+                    setupParentsVerdictScreen();
+                    showScreen('screen-scoreboard');
+                } else {
+                    showScreen('screen-vote');
+                }
+            }
+        };
+
+        function setupParentsVerdictScreen() {
+            document.getElementById('clue-trap-card').classList.remove('hidden');
+            document.getElementById('prank-result-card').classList.add('hidden');
+            document.getElementById('trap-badge-text').textContent = `Análise de ${window.appConfig.mom} & ${window.appConfig.dad}`;
+            document.getElementById('trap-title').textContent = "Leitura Biométrica do Casal";
+            document.getElementById('parents-scanner-box').classList.remove('hidden');
+            document.getElementById('btn-unlock-verdict').innerHTML = `<i data-lucide="unlock" class="w-5 h-5"></i> <span>OU TOQUE AQUI PARA DESBLOQUEAR</span>`;
+            lucide.createIcons();
+        }
+
+        // Scanner de toque de 2 segundos para os pais
+        let scanInterval = null;
+        let scanProgress = 0;
+
+        window.startHoldScan = function(e) {
+            if (e && e.cancelable) e.preventDefault();
+            if (scanInterval) clearInterval(scanInterval);
+            scanProgress = 0;
+            const bar = document.getElementById('scan-hold-bar');
+            bar.style.width = '0%';
+
+            scanInterval = setInterval(() => {
+                scanProgress += 5;
+                bar.style.width = `${scanProgress}%`;
+                if (scanProgress >= 100) {
+                    clearInterval(scanInterval);
+                    scanInterval = null;
+                    triggerPrank();
+                }
+            }, 80);
+        };
+
+        window.cancelHoldScan = function() {
+            if (scanInterval) {
+                clearInterval(scanInterval);
+                scanInterval = null;
+            }
+            if (scanProgress < 100) {
+                scanProgress = 0;
+                const bar = document.getElementById('scan-hold-bar');
+                if (bar) bar.style.width = '0%';
+            }
+        };
+
+        // ==========================================
+        // BOLÃO DOS CONVIDADOS + FILTROS
+        // ==========================================
+        let selectedSide = null;
+        let selectedTeam = null;
+
+        window.selectSide = function(side) {
+            selectedSide = side;
+            const btnMom = document.getElementById('side-mom');
+            const btnDad = document.getElementById('side-dad');
+
+            btnMom.classList.remove('ring-4', 'ring-purple-200', 'bg-purple-50', 'border-purple-600');
+            btnDad.classList.remove('ring-4', 'ring-indigo-200', 'bg-indigo-50', 'border-indigo-600');
+
+            if (side === 'mom') {
+                btnMom.classList.add('ring-4', 'ring-purple-200', 'bg-purple-50', 'border-purple-600');
+            } else {
+                btnDad.classList.add('ring-4', 'ring-indigo-200', 'bg-indigo-50', 'border-indigo-600');
+            }
+        };
+
+        window.selectTeam = function(team) {
+            selectedTeam = team;
+            const btnBoy = document.getElementById('choice-boy');
+            const btnGirl = document.getElementById('choice-girl');
+
+            btnBoy.classList.remove('ring-4', 'ring-sky-300', 'bg-sky-100', 'border-sky-600');
+            btnGirl.classList.remove('ring-4', 'ring-pink-300', 'bg-pink-100', 'border-pink-600');
+
+            if (team === 'boy') {
+                btnBoy.classList.add('ring-4', 'ring-sky-300', 'bg-sky-100', 'border-sky-600');
+            } else {
+                btnGirl.classList.add('ring-4', 'ring-pink-300', 'bg-pink-100', 'border-pink-600');
+            }
+        };
+
+        window.submitVote = async function() {
+            const nameInput = document.getElementById('voter-name');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showToast("Digite seu nome ou apelido para entrar na lista! ✍️", "error");
+                nameInput.focus();
+                return;
+            }
+            if (!selectedSide) {
+                showToast(`Selecione se você veio do Lado da ${window.appConfig.mom} ou do ${window.appConfig.dad}! 👩👨`, "error");
+                return;
+            }
+            if (!selectedTeam) {
+                showToast("Escolha seu palpite (Menino ou Menina)! 💙💖", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-vote');
+            btn.disabled = true;
+            btn.innerHTML = `<span>Registrando palpite...</span>`;
+
+            try {
+                await window.saveVoteToCloud(name, selectedSide, selectedTeam);
+                showToast(`Palpite de ${name} registrado! 🎉`, "success");
+                nameInput.value = '';
+                selectedSide = null;
+                selectedTeam = null;
+                document.getElementById('side-mom').classList.remove('ring-4', 'ring-purple-200', 'bg-purple-50', 'border-purple-600');
+                document.getElementById('side-dad').classList.remove('ring-4', 'ring-indigo-200', 'bg-indigo-50', 'border-indigo-600');
+                document.getElementById('choice-boy').classList.remove('ring-4', 'ring-sky-300', 'bg-sky-100', 'border-sky-600');
+                document.getElementById('choice-girl').classList.remove('ring-4', 'ring-pink-300', 'bg-pink-100', 'border-pink-600');
+
+                document.getElementById('parents-scanner-box').classList.add('hidden');
+                document.getElementById('clue-trap-card').classList.remove('hidden');
+                document.getElementById('prank-result-card').classList.add('hidden');
+                document.getElementById('trap-badge-text').textContent = "Pista Exclusiva Liberada";
+                document.getElementById('trap-title').textContent = "Seu Dossiê está pronto!";
+                goToScoreboard();
+            } catch (e) {
+                showToast("Erro ao salvar. Tente novamente!", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>Confirmar Palpite e Ver Pista</span> <i data-lucide="sparkles" class="w-5 h-5"></i>`;
+                lucide.createIcons();
+            }
+        };
+
+        window.setListFilter = function(filter) {
+            currentListFilter = filter;
+            ['all', 'mom', 'dad'].forEach(f => {
+                const el = document.getElementById(`filter-${f}`);
+                if (f === filter) {
+                    el.className = "filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer truncate";
+                } else {
+                    el.className = "filter-pill flex-1 py-2 px-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer truncate";
+                }
+            });
+            renderScoreboard();
+        };
+
+        function renderScoreboard() {
+            const allBoy = votesList.filter(v => v.team === 'boy');
+            const allGirl = votesList.filter(v => v.team === 'girl');
+            const momSide = votesList.filter(v => v.side === 'mom');
+            const dadSide = votesList.filter(v => v.side === 'dad');
+            const totalAll = allBoy.length + allGirl.length;
+
+            // Contadores das abas de filtro
+            document.getElementById('count-filter-all').textContent = totalAll;
+            document.getElementById('count-filter-mom').textContent = momSide.length;
+            document.getElementById('count-filter-dad').textContent = dadSide.length;
+
+            // Barra geral (sempre mostra a proporção total dos palpites)
+            const boyPct = totalAll === 0 ? 50 : Math.round((allBoy.length / totalAll) * 100);
+            const girlPct = totalAll === 0 ? 50 : 100 - boyPct;
+
+            document.getElementById('total-votes-label').textContent =
+                totalAll === 0 ? "Nenhum convidado votou ainda. Seja o primeiro!" : `${totalAll} ${totalAll === 1 ? 'palpite registrado' : 'palpites registrados'}`;
+
+            document.getElementById('score-boy-pct').textContent = `${boyPct}%`;
+            document.getElementById('score-girl-pct').textContent = `${girlPct}%`;
+            document.getElementById('score-bar-boy').style.width = `${boyPct}%`;
+            document.getElementById('score-bar-girl').style.width = `${girlPct}%`;
+
+            // Aplica filtro nas listas
+            const filteredList = currentListFilter === 'all'
+                ? votesList
+                : votesList.filter(v => v.side === currentListFilter);
+
+            const boyVotes = filteredList.filter(v => v.team === 'boy');
+            const girlVotes = filteredList.filter(v => v.team === 'girl');
+
+            document.getElementById('count-boy').textContent = boyVotes.length;
+            document.getElementById('count-girl').textContent = girlVotes.length;
+
+            const renderVoterItem = (v) => {
+                const isMom = v.side === 'mom';
+                const badgeText = isMom ? `Lado da ${window.appConfig.mom}` : `Lado do ${window.appConfig.dad}`;
+                const badgeClass = isMom
+                    ? 'bg-purple-100/90 text-purple-800 border-purple-200/80'
+                    : 'bg-indigo-100/90 text-indigo-800 border-indigo-200/80';
+                return `
+                    <li class="flex items-center justify-between gap-2 bg-white/95 px-3 py-2.5 rounded-xl shadow-2xs border border-white">
+                        <span class="font-bold text-slate-800 truncate">${escapeHtml(v.name)}</span>
+                        <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">
+                            ${escapeHtml(badgeText)}
+                        </span>
+                    </li>
+                `;
+            };
+
+            document.getElementById('list-boy-voters').innerHTML = boyVotes.length
+                ? boyVotes.map(renderVoterItem).join('')
+                : `<li class="text-slate-400 italic text-xs py-3 text-center">Nenhum palpite neste filtro...</li>`;
+
+            document.getElementById('list-girl-voters').innerHTML = girlVotes.length
+                ? girlVotes.map(renderVoterItem).join('')
+                : `<li class="text-slate-400 italic text-xs py-3 text-center">Nenhum palpite neste filtro...</li>`;
+        }
+
+        // ==========================================
+        // TROLLAGEM + CONFETES AZUL & ROSA
+        // ==========================================
+        window.triggerPrank = function() {
+            const modal = document.getElementById('suspense-modal');
+            const title = document.getElementById('suspense-title');
+            const sub = document.getElementById('suspense-sub');
+
+            modal.classList.remove('hidden');
+
+            const steps = [
+                { t: "Cruzando vibrações...", s: "Analisando respostas do questionário..." },
+                { t: "Acessando cofre do Guardião...", s: `Decifrando chave de ${window.appConfig.guardian}...` },
+                { t: "99,9% Concluído!", s: "Liberando resultado oficial..." }
+            ];
+
+            let stepIdx = 0;
+            title.textContent = steps[0].t;
+            sub.textContent = steps[0].s;
+
+            const interval = setInterval(() => {
+                stepIdx++;
+                if (stepIdx < steps.length) {
+                    title.textContent = steps[stepIdx].t;
+                    sub.textContent = steps[stepIdx].s;
+                } else {
+                    clearInterval(interval);
+                    modal.classList.add('hidden');
+                    document.getElementById('clue-trap-card').classList.add('hidden');
+                    document.getElementById('prank-result-card').classList.remove('hidden');
+                    fireGenderConfetti();
+                }
+            }, 950);
+        };
+
+        function fireGenderConfetti() {
+            if (typeof confetti !== 'function') return;
+            const colors = ['#0284c7', '#38bdf8', '#db2777', '#f472b6', '#9333ea'];
+            confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 }, colors });
+            setTimeout(() => {
+                confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0 }, colors });
+                confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 1 }, colors });
+            }, 350);
+        }
+
+        window.shareOnWhatsApp = function() {
+            const { mom, dad, boy, girl } = window.appConfig;
+            const url = window.location.href;
+            const text = `🔮 *Oráculo do Chá Revelação de ${mom} & ${dad}!* \n\nRespondi o quiz para descobrir a pista secreta se vem aí *${boy}* ou *${girl}* e deixei meu palpite no bolão! Faz o seu aí também:\n${url}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        };
+
+        // ==========================================
+        // PAINEL DO GUARDIÃO + EXPORTAÇÃO GITHUB PAGES
+        // ==========================================
+        window.openConfigModal = function() {
+            document.getElementById('config-modal').classList.remove('hidden');
+        };
+
+        window.closeConfigModal = function() {
+            document.getElementById('config-modal').classList.add('hidden');
+        };
+
+        function readConfigInputs() {
+            window.appConfig = {
+                mom: document.getElementById('cfg-mom').value.trim() || 'Mamãe',
+                dad: document.getElementById('cfg-dad').value.trim() || 'Papai',
+                boy: document.getElementById('cfg-boy').value.trim() || 'Benjamim',
+                girl: document.getElementById('cfg-girl').value.trim() || 'Helena',
+                guardian: document.getElementById('cfg-guardian').value.trim() || 'JP',
+                day: document.getElementById('cfg-day').value || 'Domingo',
+                firebaseJson: document.getElementById('cfg-firebase-json').value.trim()
+            };
+        }
+
+        window.saveAndCopyLink = async function() {
+            readConfigInputs();
+            window.updateUIWithConfig();
+            await window.saveConfigToCloud(window.appConfig);
+
+            if (window.appConfig.firebaseJson) {
+                initFirebase();
+            }
+
+            const params = new URLSearchParams({
+                mae: window.appConfig.mom,
+                pai: window.appConfig.dad,
+                menino: window.appConfig.boy,
+                menina: window.appConfig.girl,
+                guardiao: window.appConfig.guardian,
+                dia: window.appConfig.day
+            });
+
+            const shareUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+            window.history.replaceState({}, '', shareUrl);
+
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast("Salvo e link copiado! Pronto para mandar no WhatsApp! 📋✨", "success");
+            } catch (err) {
+                showToast("Configuração salva! Copie o link da barra do navegador.", "success");
+            }
+            document.body.removeChild(tempInput);
+
+            document.getElementById('guardian-banner').classList.add('hidden');
+            closeConfigModal();
+        };
+
+        // Gera o arquivo index.html pronto com os nomes e Firebase já embutidos para subir direto no GitHub Pages
+        window.downloadConfiguredHtml = function() {
+            readConfigInputs();
+            window.updateUIWithConfig();
+
+            let htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            const replacementObj = JSON.stringify({
+                mom: window.appConfig.mom,
+                dad: window.appConfig.dad,
+                boy: window.appConfig.boy,
+                girl: window.appConfig.girl,
+                guardian: window.appConfig.guardian,
+                day: window.appConfig.day,
+                firebaseJson: window.appConfig.firebaseJson
+            }, null, 12);
+
+            htmlSource = htmlSource.replace(
+                /const EMBEDDED_CONFIG = \{[\s\S]*?\};/,
+                `const EMBEDDED_CONFIG = ${replacementObj};`
+            );
+
+            const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("Arquivo index.html baixado! Suba ele no seu GitHub Pages 🚀", "success");
+        };
+
+        // ==========================================
+        // NAVEGAÇÃO & UTILITÁRIOS
+        // ==========================================
+        function showScreen(screenId) {
+            ['screen-welcome', 'screen-quiz', 'screen-vote', 'screen-scoreboard'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.goHome = function() {
+            showScreen('screen-welcome');
+        };
+
+        window.goToScoreboard = function() {
+            document.getElementById('parents-scanner-box').classList.add('hidden');
+            showScreen('screen-scoreboard');
+        };
+
+        window.goToVoteFromScoreboard = function() {
+            showScreen('screen-vote');
+        };
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+            toast.className = `${bgClass} px-4 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold text-center fade-slide-up pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const isDefaultNames = window.appConfig.mom === 'Mamãe' && window.appConfig.dad === 'Papai';
+            if (!hasUrlParams && isDefaultNames) {
+                document.getElementById('guardian-banner').classList.remove('hidden');
+            }
+            window.updateUIWithConfig();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
