@@ -126,6 +126,8 @@
             #clue-trap-card,
             #prank-result-card,
             #suspense-modal,
+            #pin-lock-modal,
+            #confirm-danger-modal,
             #config-modal,
             #toast-container {
                 display: none !important;
@@ -174,14 +176,14 @@
     <!-- Toast Container -->
     <div id="toast-container" class="no-print fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <!-- Banner Discreto para Criar Novo Evento (Aparece no link limpo/genérico) -->
+    <!-- Banner Discreto para Criar Novo Evento (Aparece apenas no link limpo/genérico) -->
     <div id="guardian-banner" class="no-print hidden bg-slate-900/95 backdrop-blur-md text-white text-xs py-2.5 px-4 border-b border-white/10">
         <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2">
                 <span class="text-sm">✨</span>
-                <span class="leading-tight"><strong>Modo Gerador:</strong> Personalize os nomes e a foto para criar o link exclusivo do seu evento.</span>
+                <span class="leading-tight"><strong>Modo Gerador:</strong> Personalize os nomes, a foto e crie um PIN de segurança para o seu evento.</span>
             </div>
-            <button onclick="openConfigModal()" class="shrink-0 bg-white text-slate-900 hover:bg-purple-50 font-bold px-3 py-1.5 rounded-full transition text-xs cursor-pointer">
+            <button onclick="requestGuardianAccess()" class="shrink-0 bg-white text-slate-900 hover:bg-purple-50 font-bold px-3 py-1.5 rounded-full transition text-xs cursor-pointer">
                 Criar Link
             </button>
         </div>
@@ -199,10 +201,10 @@
             </div>
         </button>
 
-        <button onclick="openConfigModal()" title="Configurar Evento / Painel do Guardião"
+        <button onclick="requestGuardianAccess()" title="Acesso Restrito ao Guardião"
             class="touch-target px-3.5 py-2 rounded-2xl bg-white/80 hover:bg-white text-slate-600 hover:text-slate-900 shadow-xs border border-slate-200/80 transition flex items-center gap-1.5 text-xs font-bold cursor-pointer">
-            <i data-lucide="settings" class="w-4 h-4 text-purple-600"></i>
-            <span class="hidden sm:inline">Configurar</span>
+            <i id="header-lock-icon" data-lucide="lock" class="w-3.5 h-3.5 text-purple-600"></i>
+            <span class="hidden sm:inline">Guardião</span>
         </button>
     </header>
 
@@ -628,13 +630,73 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: PAINEL DO GUARDIÃO (MULTI-EVENTO ISOLADO)          -->
+    <!-- MODAL 1: BLOQUEIO DE PIN DO GUARDIÃO (PROTEÇÃO CONTRA CURIOSOS) -->
+    <!-- ========================================================= -->
+    <div id="pin-lock-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] p-6 sm:p-7 max-w-sm w-full text-center shadow-2xl fade-slide-up">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                <i data-lucide="shield-alert" class="w-7 h-7"></i>
+            </div>
+            <h3 class="font-editorial text-xl font-bold text-slate-900 mb-1">
+                Área Restrita ao Guardião
+            </h3>
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                Apenas quem organizou este Chá Revelação pode alterar os nomes, a foto ou resetar os palpites.
+            </p>
+
+            <div class="mb-4">
+                <input type="password" inputmode="numeric" maxlength="6" id="pin-unlock-input" placeholder="Digite o PIN do Guardião"
+                    onkeydown="if(event.key==='Enter') verifyGuardianPin()"
+                    class="w-full touch-target px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-purple-600 focus:outline-none text-center text-lg font-extrabold tracking-[0.35em] text-slate-900">
+                <p id="pin-error-msg" class="hidden text-xs font-bold text-rose-600 mt-2">
+                    PIN incorreto! Tente novamente.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closePinLockModal()" class="touch-target py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="verifyGuardianPin()" class="touch-target py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer">
+                    Desbloquear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: CONFIRMAÇÃO DE AÇÃO IRREVERSÍVEL (RESET / NOVO)  -->
+    <!-- ========================================================= -->
+    <div id="confirm-danger-modal" class="no-print hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] p-6 max-w-sm w-full text-center shadow-2xl border-2 border-rose-200 fade-slide-up">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+            </div>
+            <h3 id="danger-modal-title" class="font-editorial text-xl font-bold text-slate-900 mb-2">
+                Confirmar Ação?
+            </h3>
+            <p id="danger-modal-desc" class="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
+                Tem certeza que deseja continuar?
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeDangerModal()" class="touch-target py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                    Voltar
+                </button>
+                <button type="button" id="btn-confirm-danger-exec" class="touch-target py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+                    Sim, Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: PAINEL DO GUARDIÃO (MULTI-EVENTO ISOLADO)        -->
     <!-- ========================================================= -->
     <div id="config-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white rounded-[2rem] p-5 sm:p-7 max-w-lg w-full shadow-2xl my-6 fade-slide-up">
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                 <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">🤫</span>
+                    <span class="text-2xl">🛡️</span>
                     <div>
                         <h3 class="font-editorial text-xl font-bold text-slate-900">Painel do Guardião</h3>
                         <p id="cfg-room-badge" class="text-[11px] font-semibold text-purple-600">Criando um novo evento exclusivo</p>
@@ -706,6 +768,20 @@
                     </div>
                 </div>
 
+                <!-- PIN de Segurança do Guardião -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/90">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <label for="cfg-pin" class="block text-[11px] font-extrabold uppercase text-amber-900">🔐 PIN Secreto do Guardião (4 dígitos)</label>
+                            <p class="text-[11px] text-amber-800/80 leading-snug mt-0.5">
+                                Impede que convidados abram este painel ou apaguem os palpites.
+                            </p>
+                        </div>
+                        <input type="text" inputmode="numeric" maxlength="6" id="cfg-pin" placeholder="1234"
+                            class="w-24 shrink-0 touch-target px-3 py-2 rounded-xl border-2 border-amber-300 bg-white text-center text-base font-extrabold tracking-widest text-slate-900 focus:border-purple-600 focus:outline-none">
+                    </div>
+                </div>
+
                 <!-- Firebase Config -->
                 <div class="pt-1">
                     <details class="group rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
@@ -728,12 +804,12 @@
                     </button>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" id="btn-new-event" onclick="startFreshGenericEvent()" class="hidden w-full touch-target bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button type="button" id="btn-new-event" onclick="confirmFreshGenericEvent()" class="hidden w-full touch-target bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-purple-600"></i>
                             <span>Criar Outro Evento</span>
                         </button>
 
-                        <button onclick="clearTestVotes()" id="btn-clear-votes" class="w-full sm:col-span-2 touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <button onclick="confirmClearTestVotes()" id="btn-clear-votes" class="w-full sm:col-span-2 touch-target bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs py-2.5 px-4 rounded-xl border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             <span>Limpar palpites deste evento</span>
                         </button>
@@ -744,7 +820,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- SCRIPT PRINCIPAL (MULTI-EVENTO ISOLADO + FOTO + A4)       -->
+    <!-- SCRIPT PRINCIPAL (PIN + CONFIRMAÇÃO + MULTI-EVENTO + A4)  -->
     <!-- ========================================================= -->
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -759,16 +835,15 @@
             girl: "Helena",
             guardian: "JP",
             day: "Domingo",
+            pin: "1234",
             couplePhoto: "",
             firebaseJson: '{"apiKey":"AIzaSyCTxpxhvVqrCrbRSlR3n1lWtraM2IsCXSM","authDomain":"cha-revelacao-ee108.firebaseapp.com","projectId":"cha-revelacao-ee108","storageBucket":"cha-revelacao-ee108.firebasestorage.app","messagingSenderId":"362974784817","appId":"1:362974784817:web:a32773eb114ce695459410"}'
         };
 
         const urlParams = new URLSearchParams(window.location.search);
-        // Cada link gerado ganha seu próprio ID de sala (?evento=slug-aleatorio)
         let currentEventId = (urlParams.get('evento') || '').replace(/[^a-zA-Z0-9_-]/g, '');
         const hasLegacyUrlParams = urlParams.has('menino') || urlParams.has('menina') || urlParams.has('mae') || urlParams.has('pai');
 
-        // Só carrega cache local se estivermos dentro de uma sala específica
         let storedRoomConfig = {};
         if (currentEventId) {
             try {
@@ -783,6 +858,7 @@
             girl: urlParams.get('menina') || storedRoomConfig.girl || GENERIC_DEFAULTS.girl,
             guardian: urlParams.get('guardiao') || storedRoomConfig.guardian || GENERIC_DEFAULTS.guardian,
             day: urlParams.get('dia') || storedRoomConfig.day || GENERIC_DEFAULTS.day,
+            pin: storedRoomConfig.pin || GENERIC_DEFAULTS.pin,
             couplePhoto: storedRoomConfig.couplePhoto || GENERIC_DEFAULTS.couplePhoto,
             firebaseJson: storedRoomConfig.firebaseJson || GENERIC_DEFAULTS.firebaseJson
         };
@@ -793,7 +869,6 @@
         let votesList = [];
         let unsubscribeVotes = null;
         let unsubscribeConfig = null;
-        let confirmClearPending = false;
         let currentListFilter = 'all';
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'oraculo-cha-revelacao-v3';
@@ -812,6 +887,21 @@
             const base = [slugify(mom), slugify(dad)].filter(Boolean).join('-') || 'cha';
             const rand = Math.random().toString(36).substring(2, 6);
             return `${base}-${rand}`;
+        }
+
+        // Verifica se este dispositivo já está autorizado como Guardião desta sala
+        function isRoomUnlockedLocally(eventId) {
+            if (!eventId) return true; // No link genérico limpo, qualquer um pode criar seu próprio evento
+            try {
+                return localStorage.getItem(`oraculo_unlocked_${eventId}`) === 'true';
+            } catch (e) { return false; }
+        }
+
+        function markRoomUnlockedLocally(eventId) {
+            if (!eventId) return;
+            try {
+                localStorage.setItem(`oraculo_unlocked_${eventId}`, 'true');
+            } catch (e) {}
         }
 
         function getVotesStorageKey() {
@@ -865,7 +955,6 @@
             }
         }
 
-        // Conecta exclusivamente aos documentos daquela sala (?evento=ID)
         function subscribeToEventRoom(eventId) {
             if (!db || !currentUser || !eventId) return;
 
@@ -884,6 +973,7 @@
                         girl: data.girl || window.appConfig.girl,
                         guardian: data.guardian || window.appConfig.guardian,
                         day: data.day || window.appConfig.day,
+                        pin: data.pin || window.appConfig.pin,
                         couplePhoto: data.couplePhoto !== undefined ? data.couplePhoto : window.appConfig.couplePhoto
                     };
                     try {
@@ -939,28 +1029,74 @@
                 girl: cfg.girl,
                 guardian: cfg.guardian,
                 day: cfg.day,
+                pin: cfg.pin || "1234",
                 couplePhoto: cfg.couplePhoto || "",
                 updatedAt: Date.now()
             });
         };
 
-        window.clearTestVotes = async function() {
-            const btn = document.getElementById('btn-clear-votes');
-            if (!confirmClearPending) {
-                confirmClearPending = true;
-                btn.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> <span>Toque novamente para confirmar</span>`;
-                btn.classList.add('bg-rose-600', 'text-white');
-                lucide.createIcons();
-                setTimeout(() => {
-                    confirmClearPending = false;
-                    btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites deste evento</span>`;
-                    btn.classList.remove('bg-rose-600', 'text-white');
-                    lucide.createIcons();
-                }, 4000);
+        // ==========================================
+        // CONTROLE DE ACESSO DO GUARDIÃO (PIN + CONFIRMAÇÃO)
+        // ==========================================
+        window.requestGuardianAccess = function() {
+            if (isRoomUnlockedLocally(currentEventId)) {
+                openConfigModal();
                 return;
             }
+            const pinInput = document.getElementById('pin-unlock-input');
+            pinInput.value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            document.getElementById('pin-lock-modal').classList.remove('hidden');
+            setTimeout(() => pinInput.focus(), 100);
+        };
 
-            confirmClearPending = false;
+        window.closePinLockModal = function() {
+            document.getElementById('pin-lock-modal').classList.add('hidden');
+        };
+
+        window.verifyGuardianPin = function() {
+            const typed = document.getElementById('pin-unlock-input').value.trim();
+            const expected = (window.appConfig.pin || '1234').trim();
+
+            if (typed === expected) {
+                markRoomUnlockedLocally(currentEventId);
+                closePinLockModal();
+                openConfigModal();
+                showToast("Painel do Guardião desbloqueado! 🛡️", "success");
+            } else {
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+                document.getElementById('pin-unlock-input').value = '';
+                document.getElementById('pin-unlock-input').focus();
+            }
+        };
+
+        function openDangerModal(title, description, confirmBtnText, onConfirmCallback) {
+            document.getElementById('danger-modal-title').textContent = title;
+            document.getElementById('danger-modal-desc').textContent = description;
+            const execBtn = document.getElementById('btn-confirm-danger-exec');
+            execBtn.textContent = confirmBtnText;
+            execBtn.onclick = async () => {
+                closeDangerModal();
+                await onConfirmCallback();
+            };
+            document.getElementById('confirm-danger-modal').classList.remove('hidden');
+        }
+
+        window.closeDangerModal = function() {
+            document.getElementById('confirm-danger-modal').classList.add('hidden');
+        };
+
+        window.confirmClearTestVotes = function() {
+            openDangerModal(
+                "Apagar todos os palpites?",
+                `Tem certeza que deseja zerar os ${votesList.length} palpites registrados em ${window.appConfig.mom} & ${window.appConfig.dad}? Essa ação não pode ser desfeita.`,
+                "Sim, Zerar Palpites",
+                executeClearTestVotes
+            );
+        };
+
+        async function executeClearTestVotes() {
+            const btn = document.getElementById('btn-clear-votes');
             btn.disabled = true;
             btn.textContent = "Limpando...";
 
@@ -977,16 +1113,40 @@
                 votesList = [];
                 saveLocalVotes();
                 renderScoreboard();
-                showToast("Palpites deste evento limpos! 🧹", "success");
+                showToast("Todos os palpites deste evento foram apagados! 🧹", "success");
             } catch (e) {
                 showToast("Não foi possível limpar os palpites.", "error");
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span>Limpar palpites deste evento</span>`;
-                btn.classList.remove('bg-rose-600', 'text-white');
                 lucide.createIcons();
             }
+        }
+
+        window.confirmFreshGenericEvent = function() {
+            openDangerModal(
+                "Sair desta sala e criar outra?",
+                "O evento atual continuará salvo no link dele, mas esta tela será limpa para você configurar um novo casal do zero. Deseja continuar?",
+                "Sim, Criar Novo",
+                executeFreshGenericEvent
+            );
         };
+
+        function executeFreshGenericEvent() {
+            if (unsubscribeConfig) unsubscribeConfig();
+            if (unsubscribeVotes) unsubscribeVotes();
+
+            currentEventId = '';
+            votesList = [];
+            window.appConfig = { ...GENERIC_DEFAULTS };
+
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            window.history.replaceState({}, '', cleanUrl);
+
+            window.updateUIWithConfig();
+            document.getElementById('guardian-banner').classList.remove('hidden');
+            showToast("Pronto! Preencha os dados do novo casal ✨", "info");
+        }
 
         // ==========================================
         // UPLOAD E COMPRESSÃO DA FOTO DO CASAL
@@ -1053,7 +1213,7 @@
         // ATUALIZAÇÃO DA INTERFACE COM OS NOMES E FOTO
         // ==========================================
         window.updateUIWithConfig = function() {
-            const { mom, dad, boy, girl, guardian, day, couplePhoto, firebaseJson } = window.appConfig;
+            const { mom, dad, boy, girl, guardian, day, pin, couplePhoto, firebaseJson } = window.appConfig;
             const coupleText = `${mom} & ${dad}`;
 
             const defaultEmblem = document.getElementById('couple-emblem-default');
@@ -1110,19 +1270,24 @@
             document.getElementById('print-guardian-name').textContent = guardian;
             document.getElementById('print-date-label').textContent = `${day} · ${new Date().toLocaleDateString('pt-BR')}`;
 
-            // Indicador de Sala no Modal
+            // Indicador de Sala e Ícone de Cadeado
             const roomBadge = document.getElementById('cfg-room-badge');
             const newEventBtn = document.getElementById('btn-new-event');
             const clearBtn = document.getElementById('btn-clear-votes');
+            const lockIcon = document.getElementById('header-lock-icon');
+
             if (currentEventId) {
-                roomBadge.textContent = `Sala ativa: #${currentEventId}`;
+                roomBadge.textContent = `Sala protegida: #${currentEventId}`;
                 newEventBtn.classList.remove('hidden');
                 clearBtn.classList.remove('sm:col-span-2');
+                lockIcon.setAttribute('data-lucide', isRoomUnlockedLocally(currentEventId) ? 'shield-check' : 'lock');
             } else {
                 roomBadge.textContent = "Modelo genérico · Salve para gerar seu link exclusivo";
                 newEventBtn.classList.add('hidden');
                 clearBtn.classList.add('sm:col-span-2');
+                lockIcon.setAttribute('data-lucide', 'settings');
             }
+            lucide.createIcons();
 
             // Modal Inputs
             document.getElementById('cfg-mom').value = mom;
@@ -1131,6 +1296,7 @@
             document.getElementById('cfg-girl').value = girl;
             document.getElementById('cfg-guardian').value = guardian;
             document.getElementById('cfg-day').value = day;
+            document.getElementById('cfg-pin').value = pin || '1234';
             document.getElementById('cfg-firebase-json').value = firebaseJson || '';
 
             renderScoreboard();
@@ -1651,6 +1817,7 @@
         };
 
         function readConfigInputs() {
+            const rawPin = document.getElementById('cfg-pin').value.trim().replace(/\D/g, '');
             window.appConfig = {
                 ...window.appConfig,
                 mom: document.getElementById('cfg-mom').value.trim() || 'Mamãe',
@@ -1659,40 +1826,32 @@
                 girl: document.getElementById('cfg-girl').value.trim() || 'Helena',
                 guardian: document.getElementById('cfg-guardian').value.trim() || 'JP',
                 day: document.getElementById('cfg-day').value || 'Domingo',
+                pin: rawPin.length >= 4 ? rawPin : '1234',
                 firebaseJson: document.getElementById('cfg-firebase-json').value.trim()
             };
         }
 
-        window.startFreshGenericEvent = function() {
-            if (unsubscribeConfig) unsubscribeConfig();
-            if (unsubscribeVotes) unsubscribeVotes();
-
-            currentEventId = '';
-            votesList = [];
-            window.appConfig = { ...GENERIC_DEFAULTS };
-
-            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-            window.history.replaceState({}, '', cleanUrl);
-
-            window.updateUIWithConfig();
-            document.getElementById('guardian-banner').classList.remove('hidden');
-            showToast("Pronto! Preencha os dados do novo casal ✨", "info");
-        };
-
         window.saveAndCopyLink = async function() {
+            const rawPin = document.getElementById('cfg-pin').value.trim().replace(/\D/g, '');
+            if (rawPin.length < 4) {
+                showToast("Defina um PIN numérico com pelo menos 4 dígitos! 🔐", "error");
+                document.getElementById('cfg-pin').focus();
+                return;
+            }
+
             const btn = document.getElementById('btn-save-config');
             btn.disabled = true;
-            btn.innerHTML = `<span>Gerando sala exclusiva...</span>`;
+            btn.innerHTML = `<span>Gerando sala protegida...</span>`;
 
             try {
                 readConfigInputs();
 
-                // Se ainda não tem ID de sala exclusivo, cria um agora (ex: thamires-felipe-a8k2)
                 const isNewRoom = !currentEventId;
                 if (isNewRoom) {
                     currentEventId = generateEventId(window.appConfig.mom, window.appConfig.dad);
                 }
 
+                markRoomUnlockedLocally(currentEventId);
                 window.updateUIWithConfig();
                 await window.saveConfigToCloud(currentEventId, window.appConfig);
 
@@ -1700,7 +1859,6 @@
                     subscribeToEventRoom(currentEventId);
                 }
 
-                // URL limpa e curta apenas com o ID exclusivo da sala (?evento=...)
                 const shareUrl = `${window.location.origin}${window.location.pathname}?evento=${encodeURIComponent(currentEventId)}`;
                 window.history.replaceState({}, '', shareUrl);
 
@@ -1710,9 +1868,9 @@
                 tempInput.select();
                 try {
                     document.execCommand('copy');
-                    showToast("Sala criada e link exclusivo copiado! 📋✨", "success");
+                    showToast(`Sala criada com PIN ${window.appConfig.pin}! Link copiado 📋🔐`, "success");
                 } catch (err) {
-                    showToast("Sala criada! Copie o link da barra do navegador ✨", "success");
+                    showToast(`Sala criada com PIN ${window.appConfig.pin}! Copie o link acima 🔐`, "success");
                 }
                 document.body.removeChild(tempInput);
 
